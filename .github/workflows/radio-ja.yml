@@ -1,0 +1,92 @@
+name: 独聴（日本語）
+
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "用测试稿试跑，不发布"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radio
+  cancel-in-progress: false
+
+jobs:
+  episode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Tokyo
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 取出已经发布的内容（gh-pages 分支）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch gh-pages \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site \
+            || mkdir -p site
+          rm -rf site/.git
+
+      - name: 生成日语节目
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          TEST: ${{ github.event.inputs.test }}
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            owner="${GITHUB_REPOSITORY_OWNER,,}"
+            repo="${GITHUB_REPOSITORY#*/}"
+            if [ "$repo" = "${owner}.github.io" ]; then
+              SITE_URL="https://${owner}.github.io"
+            else
+              SITE_URL="https://${owner}.github.io/${repo}"
+            fi
+          fi
+          extra=""
+          if [ "$TEST" = "true" ]; then extra="--text-file tools/ja-test.txt"; fi
+          python -m radio.main --config config.ja.toml --site-dir site --site-url "$SITE_URL" $extra
+
+      - name: 检查结果
+        run: |
+          ls -la site/ja site/ja/episodes 2>/dev/null || echo "今天没有日语节目"
+          if [ -f site/ja/episodes.json ]; then
+            python -c "import json;e=json.load(open('site/ja/episodes.json'))[0];print({k:e[k] for k in ('title','seconds','bytes','number')})"
+            head -n 12 site/ja/episodes/*.vtt
+            for f in site/ja/episodes/*.mp3; do ffprobe -v error -show_chapters -show_entries format=duration -of compact "$f"; done
+            grep -c "<item>" site/ja/feed.xml
+          fi
+
+      - name: 上传试跑结果（不发布）
+        if: github.event.inputs.test == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ja-test
+          path: site/ja
+          if-no-files-found: ignore
+
+      - name: 发布到 GitHub Pages（gh-pages 分支）
+        if: github.event.inputs.test != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f site/ja/episodes.json ]; then echo "没有日语节目，不发布"; exit 0; fi
+          cd site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "番組 $(date +%F)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

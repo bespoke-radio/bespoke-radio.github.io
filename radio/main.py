@@ -15,7 +15,7 @@ import sys
 import tomllib
 from datetime import datetime, timedelta
 
-from . import extras, news, site, tts, writer
+from . import extras, google_tts, news, site, tts, writer
 
 
 def today_tokyo():
@@ -27,7 +27,7 @@ def load_config(path: str) -> dict:
         return tomllib.load(f)
 
 
-def manual_scripts(args, d) -> list[tuple[str, str | None]]:
+def manual_scripts(args, d, input_dir: str = "input") -> list[tuple[str, str | None]]:
     """自己放的稿子：命令行指定的文件 > 环境变量 SCRIPT_TEXT > input/日期*.txt
 
     一天可以放好几份：input/日期.txt、input/日期-1.txt、input/日期-2.txt……
@@ -40,8 +40,8 @@ def manual_scripts(args, d) -> list[tuple[str, str | None]]:
         return [(os.environ["SCRIPT_TEXT"], None)]
     day = f"{d:%Y-%m-%d}"
     paths = []
-    if os.path.isdir("input"):
-        for name in os.listdir("input"):
+    if os.path.isdir(input_dir):
+        for name in os.listdir(input_dir):
             stem, ext = os.path.splitext(name)
             if ext != ".txt":
                 continue
@@ -51,10 +51,10 @@ def manual_scripts(args, d) -> list[tuple[str, str | None]]:
                 paths.append((int(stem[len(day) + 1:]), name))
     texts = []
     for _, name in sorted(paths):
-        with open(os.path.join("input", name), encoding="utf-8") as f:
+        with open(os.path.join(input_dir, name), encoding="utf-8") as f:
             t = f.read()
         if t.strip():
-            texts.append((t, os.path.join("input", name)))
+            texts.append((t, os.path.join(input_dir, name)))
     return texts
 
 
@@ -68,16 +68,25 @@ def main() -> int:
     args = ap.parse_args()
 
     cfg = load_config(args.config)
+    show = cfg["show"]
     now = today_tokyo()
     d = now.date()
+    # 另一种语言的节目放在网站的子目录里（例如 ja/），有自己的 feed
+    sub = show.get("site_subdir", "").strip("/")
+    if sub:
+        args.site_dir = os.path.join(args.site_dir, sub)
+        args.site_url = args.site_url.rstrip("/") + "/" + sub
 
-    scripts = manual_scripts(args, d)
+    scripts = manual_scripts(args, d, show.get("input_dir", "input"))
+    if not scripts and not show.get("auto_write", True):
+        print("[main] 今天没有稿子，这个节目不自动写稿，跳过")
+        return 0
     if scripts:
         print(f"[main] 使用自己放的稿子，共 {len(scripts)} 份")
         parts = []
         for t, path in scripts:
             t, meta = extras.parse_meta(t)
-            title, body = writer.split_title(t, f"{d.month}月{d.day}日的独听")
+            title, body = writer.split_title(t, show.get("title_fallback", "{m}月{d}日的独听").format(m=d.month, d=d.day))
             # 同名的 .png/.jpg 就是这一期的封面，例如 input/2027-01-03-1.png
             cover = next((os.path.splitext(path)[0] + x for x in (".png", ".jpg") if path and os.path.exists(os.path.splitext(path)[0] + x)), None)
             parts.append((title, writer.clean_for_speech(body), meta, cover))
@@ -103,7 +112,10 @@ def main() -> int:
         ep_id = f"{base_id}-{n}" if many else base_id
         audio_rel, text_rel = f"episodes/{ep_id}.mp3", f"episodes/{ep_id}.txt"
         audio_path = os.path.join(args.site_dir, audio_rel)
-        cues = tts.synthesize(body, audio_path, v.get("name", "zh-CN-XiaoxiaoNeural"), v.get("rate", "+0%"), v.get("pitch", "+0Hz"))
+        if v.get("engine", "edge") == "google":
+            cues = google_tts.synthesize(body, audio_path, v["name"], v.get("language", "ja-JP"), float(v.get("rate", 1.0)))
+        else:
+            cues = tts.synthesize(body, audio_path, v.get("name", "zh-CN-XiaoxiaoNeural"), v.get("rate", "+0%"), v.get("pitch", "+0Hz"))
         seconds = tts.mp3_seconds(audio_path)  # 在写章节之前算，章节信息会让文件稍微变大
         with open(os.path.join(args.site_dir, text_rel), "w", encoding="utf-8") as f:
             f.write(f"{title}\n\n{body}\n")
@@ -114,7 +126,7 @@ def main() -> int:
             "date": f"{d:%Y-%m-%d}",
             "title": f"{d.month}/{d.day} {title}",
             "summary": body[:120].replace("\n", " ") + "…",
-            "notes": extras.notes_text(meta, ""),
+            "notes": extras.notes_text(meta, "", show.get("links_label", "相关链接")),
             "audio": audio_rel,
             "text": text_rel,
             "seconds": seconds,
@@ -124,8 +136,8 @@ def main() -> int:
             vtt_rel = f"episodes/{ep_id}.vtt"
             extras.write_vtt(cues, os.path.join(args.site_dir, vtt_rel))
             ep["transcript"], ep["page"] = vtt_rel, f"episodes/{ep_id}.html"
-            chs = extras.chapters_from_cues(cues)
-            if chs and extras.embed_chapters(audio_path, chs, seconds):
+            chs = extras.chapters_from_cues(cues, show.get("opening_label", "开场"))
+            if chs and extras.embed_chapters(audio_path, chs, seconds, show.get("toc_label", "目录")):
                 print(f"[main] 写入 {len(chs)} 个章节")
         img = extras.copy_cover(cover, args.site_dir, ep_id)
         if img:
@@ -133,14 +145,14 @@ def main() -> int:
         if not ep["notes"]:
             del ep["notes"]
         ep["bytes"] = os.path.getsize(audio_path)
-        eps = site.build(args.site_dir, args.site_url, cfg["show"], ep)
+        eps = site.build(args.site_dir, args.site_url, show, ep)
         print(f"[main] 完成：{audio_rel}（约 {ep['seconds'] // 60} 分 {ep['seconds'] % 60} 秒），网站共 {len(eps)} 期")
         if first_audio is None:
             first_audio, first_title = audio_path, ep["title"]
 
     # 给 GitHub Actions 的后续步骤用（Telegram 只发第 1 期）
     out = os.environ.get("GITHUB_OUTPUT")
-    if out:
+    if out and first_audio:
         with open(out, "a", encoding="utf-8") as f:
             f.write(f"audio={first_audio}\ntitle={first_title}\n")
     return 0

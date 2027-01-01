@@ -85,7 +85,7 @@ def call_openai_compat(base_url: str, model: str, system: str, user: str, temper
 
 def split_title(text: str, fallback_title: str) -> tuple[str, str]:
     text = text.strip()
-    m = re.match(r"^\s*标题[:：]\s*(.+?)\s*\n", text + "\n")
+    m = re.match(r"^\s*(?:标题|タイトル)[:：]\s*(.+?)\s*\n", text + "\n")
     if m:
         return m.group(1).strip(), text[m.end():].strip()
     return fallback_title, text

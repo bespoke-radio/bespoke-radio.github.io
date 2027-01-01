@@ -1,0 +1,28 @@
+# 日语版的节目设置。中文版用 config.toml，两边互不影响。
+# 注意：仓库是公开的，不要在这里写个人信息。
+
+[show]
+title = "独聴 · Audience of One"
+description = "たった一人のリスナーのためにつくる、プライベートなラジオ番組です。"
+author = "独聴"
+language = "ja"
+target_chars = 4600
+keep_episodes = 14
+# 日语节目放在网站的 ja/ 下面，订阅地址是 网站地址/ja/feed.xml
+site_subdir = "ja"
+cover = "assets/cover-ja.png"
+# 稿子放在 input/ja/日期-1.txt
+input_dir = "input/ja"
+# 没有稿子的日子就不出节目（日语版暂时不自动写稿）
+auto_write = false
+title_fallback = "{m}月{d}日の独聴"
+links_label = "関連リンク"
+opening_label = "オープニング"
+toc_label = "目次"
+
+[voice]
+# Google Cloud Text-to-Speech（需要仓库 Secret：GOOGLE_TTS_API_KEY）
+engine = "google"
+name = "ja-JP-Chirp3-HD-Leda"
+language = "ja-JP"
+rate = 1.0

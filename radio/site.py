@@ -15,6 +15,16 @@ from zoneinfo import ZoneInfo
 
 TOKYO = ZoneInfo("Asia/Tokyo")
 
+# 网页和 feed 里固定的几句话（按节目语言换）
+LABELS = {
+    "zh": {"html": "zh-CN", "synced": "同步文字稿", "text": "文字稿", "feed": "播客订阅地址", "back": "← 返回"},
+    "ja": {"html": "ja", "synced": "同期テキスト", "text": "テキスト", "feed": "ポッドキャストの購読URL", "back": "← 戻る"},
+}
+
+
+def labels(show: dict) -> dict:
+    return LABELS.get(show.get("language", "zh-cn")[:2].lower(), LABELS["zh"])
+
 
 def _png(path: str, size: int = 1400) -> None:
     """画一张简单的渐变色封面（Apple 播客要求 1400～3000 像素的正方形图）。"""
@@ -77,6 +87,7 @@ def _cover_version(site_dir: str) -> str:
 
 def write_feed(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> None:
     base = site_url.rstrip("/")
+    lb, lang = labels(show), show.get("language", "zh-cn")
     cover = f"{base}/cover.png?v={_cover_version(site_dir)}"  # 换封面后让 App 重新下载
     items = []
     for e in eps:
@@ -85,11 +96,11 @@ def write_feed(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> Non
         desc = e.get("notes") or e.get("summary", "")  # 有单期简介就用简介
         image = f'\n   <itunes:image href="{escape(base)}/{escape(e["image"])}"/>' if e.get("image") else ""
         if e.get("transcript"):
-            image += f'\n   <podcast:transcript url="{escape(base)}/{escape(e["transcript"])}" type="text/vtt" language="zh-cn"/>'
+            image += f'\n   <podcast:transcript url="{escape(base)}/{escape(e["transcript"])}" type="text/vtt" language="{escape(lang)}"/>'
         if e.get("number"):
             image += f'\n   <itunes:episode>{int(e["number"])}</itunes:episode>\n   <itunes:episodeType>full</itunes:episodeType>'
         if e.get("page"):
-            desc = f"{desc}\n\n同步文字稿：{base}/{e['page']}"
+            desc = f"{desc}\n\n{lb['synced']}：{base}/{e['page']}"
         items.append(f"""  <item>
    <title>{escape(e['title'])}</title>
    <description>{escape(desc)}</description>
@@ -124,16 +135,17 @@ def write_feed(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> Non
 
 def write_index(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> None:
     base = site_url.rstrip("/")
+    lb = labels(show)
     rows = []
     for e in eps:
         rows.append(
             f'<li><h2>{escape(e["date"])}　{escape(e["title"])}</h2>'
             f'<audio controls preload="none" src="{escape(e["audio"])}"></audio>'
-            + (f' <a href="{escape(e["page"])}">同步文字稿</a>' if e.get("page") else f' <a href="{escape(e["text"])}">文字稿</a>')
+            + (f' <a href="{escape(e["page"])}">{lb["synced"]}</a>' if e.get("page") else f' <a href="{escape(e["text"])}">{lb["text"]}</a>')
             + '</li>'
         )
     page = f"""<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="{lb['html']}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>{escape(show['title'])}</title>
@@ -145,7 +157,7 @@ li{{list-style:none;margin:1.5em 0}}audio{{width:100%}}h2{{font-size:1.05em}}cod
 <img src="cover.png?v={_cover_version(site_dir)}" alt="" style="width:160px;border-radius:12px">
 <h1>{escape(show['title'])}</h1>
 <p>{escape(show['description'])}</p>
-<p>播客订阅地址：<code>{escape(base)}/feed.xml</code></p>
+<p>{lb["feed"]}：<code>{escape(base)}/feed.xml</code></p>
 <ul>
 {chr(10).join(rows)}
 </ul>
@@ -156,7 +168,7 @@ li{{list-style:none;margin:1.5em 0}}audio{{width:100%}}h2{{font-size:1.05em}}cod
 
 
 EP_PAGE = """<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>{title}</title>
@@ -164,7 +176,7 @@ EP_PAGE = """<!doctype html>
 .bar{{position:sticky;top:0;background:#fff;padding:.8em 0;border-bottom:1px solid #ddd}}audio{{width:100%}}
 p.c{{margin:.35em 0;padding:.15em .4em;border-radius:6px;cursor:pointer;color:#555}}
 p.c.on{{background:#ffe9b8;color:#000}}</style></head><body>
-<div class="bar"><a href="../index.html">← 返回</a><h1 style="font-size:1.1em">{title}</h1>
+<div class="bar"><a href="../index.html">{back}</a><h1 style="font-size:1.1em">{title}</h1>
 <audio id="a" controls preload="metadata" src="{audio}"></audio></div>
 <div id="t"></div>
 <script>
@@ -183,11 +195,12 @@ fetch('{vtt}').then(r=>r.text()).then(v=>{{
 """
 
 
-def write_episode_pages(site_dir: str, eps: list[dict]) -> None:
+def write_episode_pages(site_dir: str, eps: list[dict], show: dict | None = None) -> None:
+    lb = labels(show or {})
     for e in eps:
         if not (e.get("transcript") and e.get("page")):
             continue
-        html = EP_PAGE.format(title=escape(e["title"]), audio=escape(os.path.basename(e["audio"])),
+        html = EP_PAGE.format(lang=lb["html"], back=lb["back"], title=escape(e["title"]), audio=escape(os.path.basename(e["audio"])),
                               vtt=escape(os.path.basename(e["transcript"])))
         with open(os.path.join(site_dir, e["page"]), "w", encoding="utf-8") as f:
             f.write(html)
@@ -196,13 +209,14 @@ def write_episode_pages(site_dir: str, eps: list[dict]) -> None:
 def build(site_dir: str, site_url: str, show: dict, ep: dict) -> list[dict]:
     os.makedirs(os.path.join(site_dir, "episodes"), exist_ok=True)
     cover = os.path.join(site_dir, "cover.png")
-    if os.path.exists(os.path.join("assets", "cover.png")):
-        shutil.copyfile(os.path.join("assets", "cover.png"), cover)  # 用仓库里自己的封面
+    src = show.get("cover", os.path.join("assets", "cover.png"))
+    if os.path.exists(src):
+        shutil.copyfile(src, cover)  # 用仓库里自己的封面
     elif not os.path.exists(cover):
         _png(cover)
     open(os.path.join(site_dir, ".nojekyll"), "w").close()
     eps = add_episode(site_dir, ep, int(show.get("keep_episodes", 14)))
     write_feed(site_dir, site_url, show, eps)
     write_index(site_dir, site_url, show, eps)
-    write_episode_pages(site_dir, eps)
+    write_episode_pages(site_dir, eps, show)
     return eps

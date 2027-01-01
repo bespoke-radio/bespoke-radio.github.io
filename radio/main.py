@@ -1,4 +1,4 @@
-"""AI早班车：取新闻 → 写稿 → 念成 mp3 → 更新网站和播客 RSS。
+"""独听（Audience of One）：取新闻 → 写稿 → 念成 mp3 → 更新网站和播客 RSS。
 
 用法（在仓库根目录）：
   python -m radio.main --site-dir site --site-url https://你的用户名.github.io/仓库名
@@ -74,7 +74,7 @@ def main() -> int:
     scripts = manual_scripts(args, d)
     if scripts:
         print(f"[main] 使用自己放的稿子，共 {len(scripts)} 份")
-        parts = [writer.split_title(t, f"{d.month}月{d.day}日的早班车") for t in scripts]
+        parts = [writer.split_title(t, f"{d.month}月{d.day}日的独听") for t in scripts]
         parts = [(title, writer.clean_for_speech(body)) for title, body in parts]
     else:
         items = news.fetch_all(cfg.get("feeds", []))

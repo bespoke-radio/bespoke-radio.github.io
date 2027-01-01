@@ -1,4 +1,4 @@
-name: AI早班车
+name: 独听
 
 on:
   schedule:
@@ -91,7 +91,7 @@ jobs:
           curl -sS -f -o /dev/null \
             --form-string "chat_id=${TG_CHAT}" \
             --form-string "title=${TITLE}" \
-            --form-string "performer=AI早班车" \
+            --form-string "performer=独听" \
             -F "audio=@${AUDIO};type=audio/mpeg" \
             "https://api.telegram.org/bot${TG_TOKEN}/sendAudio"
           echo "已发到 Telegram"

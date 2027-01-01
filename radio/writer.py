@@ -117,7 +117,7 @@ def write_script(cfg: dict, items: list[Item], d) -> tuple[str, str]:
     """返回 (标题, 正文)。"""
     llm = cfg.get("llm", {})
     provider = llm.get("provider", "gemini")
-    fallback_title = f"{d.month}月{d.day}日的早班车"
+    fallback_title = f"{d.month}月{d.day}日的独听"
     if provider != "none" and items:
         system, user = build_prompt(cfg, items, d)
         temp = float(llm.get("temperature", 0.8))

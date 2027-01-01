@@ -28,6 +28,24 @@ def _sentences(par: str) -> list[str]:
     return [s.strip() for s in SENT_RE.findall(par) if s.strip()]
 
 
+MAX_SENT = 70  # Google 对一句话的长度有上限，太长的句子在“、”处断开再送过去
+
+
+def _speakable(sent: str) -> str:
+    """把太长的句子在“、”处改成“。”（只改送去合成的文字，文字稿不变）。"""
+    out, cur = [], sent
+    while len(cur) > MAX_SENT:
+        cut = cur.rfind("、", 0, MAX_SENT)
+        if cut <= 0:
+            cut = cur.find("、", MAX_SENT)
+        if cut <= 0:
+            break
+        out.append(cur[:cut] + "。")
+        cur = cur[cut + 1:]
+    out.append(cur)
+    return "".join(out)
+
+
 def _chunks(text: str) -> list[list[str]]:
     """按段落切，太长的段落再按句子切。每块是一组句子。"""
     out = []
@@ -78,7 +96,7 @@ def synthesize(text: str, out_path: str, voice: str, lang: str = "ja-JP", rate: 
     pcm, cues, sr, t = bytearray(), [], 24000, 0.0
     silence = b"\x00\x00" * int(sr * gap)
     for sents in _chunks(text):
-        data = _request("".join(sents), lang, voice, rate)
+        data = _request("".join(_speakable(x) for x in sents), lang, voice, rate)
         with wave.open(io.BytesIO(data)) as w:
             sr = w.getframerate()
             frames = w.readframes(w.getnframes())

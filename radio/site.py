@@ -80,7 +80,8 @@ def write_feed(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> Non
     for e in eps:
         pub = _rfc822(e["published"])
         guid = e.get("guid") or f"{base}/{e['date']}-{e['published'].replace(':', '').replace('-', '')[:15]}"
-        desc = e.get("summary", "")
+        desc = e.get("notes") or e.get("summary", "")  # 有单期简介就用简介
+        image = f'\n   <itunes:image href="{escape(base)}/{escape(e["image"])}"/>' if e.get("image") else ""
         items.append(f"""  <item>
    <title>{escape(e['title'])}</title>
    <description>{escape(desc)}</description>
@@ -88,7 +89,7 @@ def write_feed(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> Non
    <guid isPermaLink="false">{escape(guid)}</guid>
    <enclosure url="{escape(base)}/{e['audio']}" length="{e['bytes']}" type="audio/mpeg"/>
    <itunes:duration>{_dur(e['seconds'])}</itunes:duration>
-   <itunes:explicit>false</itunes:explicit>
+   <itunes:explicit>false</itunes:explicit>{image}
   </item>""")
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">

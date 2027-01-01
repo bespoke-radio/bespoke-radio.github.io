@@ -1,6 +1,9 @@
 name: 独聴（日本語）
 
 on:
+  schedule:
+    # 21:37 UTC = 东京时间第二天早上 6:37（排在中文版后面）。没有当天的日语稿就什么都不做。
+    - cron: "37 21 * * *"
   workflow_dispatch:
     inputs:
       test:

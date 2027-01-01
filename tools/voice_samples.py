@@ -20,25 +20,15 @@ TEXT = (
 
 # 想试的声音（不存在的会自动跳过）
 WANTED = [
-    ("Chirp 3 HD", "ja-JP-Chirp3-HD-Aoede"),
-    ("Chirp 3 HD", "ja-JP-Chirp3-HD-Kore"),
-    ("Chirp 3 HD", "ja-JP-Chirp3-HD-Leda"),
-    ("Chirp 3 HD", "ja-JP-Chirp3-HD-Zephyr"),
     ("Chirp 3 HD", "ja-JP-Chirp3-HD-Gacrux"),
     ("Chirp 3 HD", "ja-JP-Chirp3-HD-Laomedeia"),
     ("Chirp 3 HD", "ja-JP-Chirp3-HD-Sulafat"),
+    ("Chirp 3 HD", "ja-JP-Chirp3-HD-Kore"),
     ("Chirp 3 HD", "ja-JP-Chirp3-HD-Autonoe"),
     ("Chirp 3 HD", "ja-JP-Chirp3-HD-Despina"),
+    ("Chirp 3 HD", "ja-JP-Chirp3-HD-Leda"),
     ("Chirp 3 HD", "ja-JP-Chirp3-HD-Callirrhoe"),
     ("Chirp 3 HD", "ja-JP-Chirp3-HD-Erinome"),
-    ("Chirp 3 HD", "ja-JP-Chirp3-HD-Charon"),
-    ("Chirp 3 HD", "ja-JP-Chirp3-HD-Fenrir"),
-    ("Chirp 3 HD", "ja-JP-Chirp3-HD-Orus"),
-    ("Chirp 3 HD", "ja-JP-Chirp3-HD-Puck"),
-    ("Neural2", "ja-JP-Neural2-B"),
-    ("Neural2", "ja-JP-Neural2-C"),
-    ("WaveNet", "ja-JP-Wavenet-A"),
-    ("WaveNet", "ja-JP-Wavenet-D"),
 ]
 
 GENDER = {"FEMALE": "女声", "MALE": "男声"}
@@ -96,7 +86,6 @@ def main(out_dir):
         f'<audio controls preload="none" src="{html.escape(fn)}"></audio></div>'
         for t, n, g, fn in done
     )
-    more = "、".join(n.replace("ja-JP-Chirp3-HD-", "") for n in chirp_all)
     page = f"""<!doctype html><html lang="zh"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>日语声音试听</title>
@@ -105,7 +94,6 @@ def main(out_dir):
 <h1>日语声音试听</h1>
 <p>同一段文字，用不同声音念：</p><blockquote>{html.escape(TEXT)}</blockquote>
 {rows}
-<p style="color:#666;font-size:.9em">Chirp 3 HD 的日语声音还有：{html.escape(more)}</p>
 </html>"""
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)

@@ -7,6 +7,10 @@ on:
         description: "用测试稿试跑，不发布"
         type: boolean
         default: true
+      text_file:
+        description: "直接念仓库里的这份稿子（例如 input/ja/archive/01-painting.txt）"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -47,6 +51,7 @@ jobs:
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
           SITE_URL: ${{ vars.SITE_URL }}
           TEST: ${{ github.event.inputs.test }}
+          TEXT_FILE: ${{ github.event.inputs.text_file }}
         run: |
           if [ -z "$SITE_URL" ]; then
             owner="${GITHUB_REPOSITORY_OWNER,,}"
@@ -58,7 +63,8 @@ jobs:
             fi
           fi
           extra=""
-          if [ "$TEST" = "true" ]; then extra="--text-file tools/ja-test.txt"; fi
+          if [ "$TEST" = "true" ]; then extra="--text-file tools/ja-test.txt"
+          elif [ -n "$TEXT_FILE" ]; then extra="--text-file $TEXT_FILE"; fi
           python -m radio.main --config config.ja.toml --site-dir site --site-url "$SITE_URL" $extra
 
       - name: 检查结果

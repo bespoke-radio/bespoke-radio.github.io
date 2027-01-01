@@ -95,6 +95,16 @@ def main() -> int:
         title, body = writer.write_script(cfg, items, d)
         parts = [(title, body, {"notes": "", "links": []}, None)]
 
+    # 同一天同一标题已经发布过（比如定时任务晚到、又手动补跑过）就跳过，避免重复
+    if scripts and not args.text_file:
+        done = {e.get("title") for e in site.load_episodes(args.site_dir)}
+        skipped = [p for p in parts if f"{d.month}/{d.day} {p[0]}" in done]
+        for p in skipped:
+            print(f"[main] 已经发布过，跳过：{p[0]}")
+        parts = [p for p in parts if p not in skipped]
+        if not parts:
+            return 0
+
     for title, body, *_ in parts:
         print(f"[main] 标题：{title}（{len(body)} 字）")
     if args.dry_run:

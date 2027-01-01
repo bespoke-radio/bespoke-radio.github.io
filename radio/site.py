@@ -46,10 +46,12 @@ def load_episodes(site_dir: str) -> list[dict]:
 def add_episode(site_dir: str, ep: dict, keep: int) -> list[dict]:
     # 每期用自己的编号（日期+时间），同一天可以有好几期，不会互相覆盖
     eps = [e for e in load_episodes(site_dir) if e.get("id", e["date"]) != ep["id"]]
+    if "number" not in ep:  # 节目编号：接着已有的最大编号往下排，删旧节目也不会重排
+        ep["number"] = max((e.get("number", 0) for e in eps), default=0) + 1
     eps.append(ep)
     eps.sort(key=lambda e: e["published"], reverse=True)
     for old in eps[keep:]:  # 删掉太旧的
-        for k in ("audio", "text"):
+        for k in ("audio", "text", "image", "transcript", "page"):
             fp = os.path.join(site_dir, old.get(k, ""))
             if old.get(k) and os.path.exists(fp):
                 os.remove(fp)
@@ -82,6 +84,12 @@ def write_feed(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> Non
         guid = e.get("guid") or f"{base}/{e['date']}-{e['published'].replace(':', '').replace('-', '')[:15]}"
         desc = e.get("notes") or e.get("summary", "")  # 有单期简介就用简介
         image = f'\n   <itunes:image href="{escape(base)}/{escape(e["image"])}"/>' if e.get("image") else ""
+        if e.get("transcript"):
+            image += f'\n   <podcast:transcript url="{escape(base)}/{escape(e["transcript"])}" type="text/vtt" language="zh-cn"/>'
+        if e.get("number"):
+            image += f'\n   <itunes:episode>{int(e["number"])}</itunes:episode>\n   <itunes:episodeType>full</itunes:episodeType>'
+        if e.get("page"):
+            desc = f"{desc}\n\n同步文字稿：{base}/{e['page']}"
         items.append(f"""  <item>
    <title>{escape(e['title'])}</title>
    <description>{escape(desc)}</description>
@@ -92,7 +100,7 @@ def write_feed(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> Non
    <itunes:explicit>false</itunes:explicit>{image}
   </item>""")
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
  <channel>
   <title>{escape(show['title'])}</title>
   <link>{escape(base)}/</link>
@@ -121,7 +129,8 @@ def write_index(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> No
         rows.append(
             f'<li><h2>{escape(e["date"])}　{escape(e["title"])}</h2>'
             f'<audio controls preload="none" src="{escape(e["audio"])}"></audio>'
-            f' <a href="{escape(e["text"])}">文字稿</a></li>'
+            + (f' <a href="{escape(e["page"])}">同步文字稿</a>' if e.get("page") else f' <a href="{escape(e["text"])}">文字稿</a>')
+            + '</li>'
         )
     page = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
@@ -146,6 +155,44 @@ li{{list-style:none;margin:1.5em 0}}audio{{width:100%}}h2{{font-size:1.05em}}cod
         f.write(page)
 
 
+EP_PAGE = """<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{title}</title>
+<style>body{{font-family:system-ui,sans-serif;max-width:680px;margin:0 auto;padding:0 1em 4em;line-height:1.7}}
+.bar{{position:sticky;top:0;background:#fff;padding:.8em 0;border-bottom:1px solid #ddd}}audio{{width:100%}}
+p.c{{margin:.35em 0;padding:.15em .4em;border-radius:6px;cursor:pointer;color:#555}}
+p.c.on{{background:#ffe9b8;color:#000}}</style></head><body>
+<div class="bar"><a href="../index.html">← 返回</a><h1 style="font-size:1.1em">{title}</h1>
+<audio id="a" controls preload="metadata" src="{audio}"></audio></div>
+<div id="t"></div>
+<script>
+const a=document.getElementById('a'),box=document.getElementById('t');
+function sec(s){{const p=s.split(':');return (+p[0])*3600+(+p[1])*60+parseFloat(p[2]);}}
+fetch('{vtt}').then(r=>r.text()).then(v=>{{
+  const cues=[];v.split(/\\n\\n+/).forEach(b=>{{const l=b.trim().split('\\n');const i=l.findIndex(x=>x.includes('-->'));
+    if(i<0)return;const [s,e]=l[i].split('-->').map(x=>sec(x.trim()));cues.push({{s,e,t:l.slice(i+1).join(' ')}});}});
+  cues.forEach((c,i)=>{{const p=document.createElement('p');p.className='c';p.textContent=c.t;
+    p.onclick=()=>{{a.currentTime=c.s+0.01;a.play();}};box.appendChild(p);c.el=p;}});
+  let cur=-1;a.addEventListener('timeupdate',()=>{{const t=a.currentTime;
+    const i=cues.findIndex(c=>t>=c.s&&t<c.e);if(i!==cur){{if(cur>=0)cues[cur].el.classList.remove('on');
+    if(i>=0){{cues[i].el.classList.add('on');cues[i].el.scrollIntoView({{block:'center',behavior:'smooth'}});}}cur=i;}}}});
+}});
+</script></body></html>
+"""
+
+
+def write_episode_pages(site_dir: str, eps: list[dict]) -> None:
+    for e in eps:
+        if not (e.get("transcript") and e.get("page")):
+            continue
+        html = EP_PAGE.format(title=escape(e["title"]), audio=escape(os.path.basename(e["audio"])),
+                              vtt=escape(os.path.basename(e["transcript"])))
+        with open(os.path.join(site_dir, e["page"]), "w", encoding="utf-8") as f:
+            f.write(html)
+
+
 def build(site_dir: str, site_url: str, show: dict, ep: dict) -> list[dict]:
     os.makedirs(os.path.join(site_dir, "episodes"), exist_ok=True)
     cover = os.path.join(site_dir, "cover.png")
@@ -157,4 +204,5 @@ def build(site_dir: str, site_url: str, show: dict, ep: dict) -> list[dict]:
     eps = add_episode(site_dir, ep, int(show.get("keep_episodes", 14)))
     write_feed(site_dir, site_url, show, eps)
     write_index(site_dir, site_url, show, eps)
+    write_episode_pages(site_dir, eps)
     return eps

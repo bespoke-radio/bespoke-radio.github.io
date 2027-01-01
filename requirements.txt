@@ -1,1 +1,2 @@
 edge-tts==7.4.3
+mutagen==1.48.1

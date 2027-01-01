@@ -15,7 +15,7 @@ import sys
 import tomllib
 from datetime import datetime, timedelta
 
-from . import news, site, tts, writer
+from . import extras, news, site, tts, writer
 
 
 def today_tokyo():
@@ -27,7 +27,7 @@ def load_config(path: str) -> dict:
         return tomllib.load(f)
 
 
-def manual_scripts(args, d) -> list[str]:
+def manual_scripts(args, d) -> list[tuple[str, str | None]]:
     """自己放的稿子：命令行指定的文件 > 环境变量 SCRIPT_TEXT > input/日期*.txt
 
     一天可以放好几份：input/日期.txt、input/日期-1.txt、input/日期-2.txt……
@@ -35,9 +35,9 @@ def manual_scripts(args, d) -> list[str]:
     """
     if args.text_file:
         with open(args.text_file, encoding="utf-8") as f:
-            return [f.read()]
+            return [(f.read(), args.text_file)]
     if os.environ.get("SCRIPT_TEXT", "").strip():
-        return [os.environ["SCRIPT_TEXT"]]
+        return [(os.environ["SCRIPT_TEXT"], None)]
     day = f"{d:%Y-%m-%d}"
     paths = []
     if os.path.isdir("input"):
@@ -54,7 +54,7 @@ def manual_scripts(args, d) -> list[str]:
         with open(os.path.join("input", name), encoding="utf-8") as f:
             t = f.read()
         if t.strip():
-            texts.append(t)
+            texts.append((t, os.path.join("input", name)))
     return texts
 
 
@@ -74,16 +74,22 @@ def main() -> int:
     scripts = manual_scripts(args, d)
     if scripts:
         print(f"[main] 使用自己放的稿子，共 {len(scripts)} 份")
-        parts = [writer.split_title(t, f"{d.month}月{d.day}日的独听") for t in scripts]
-        parts = [(title, writer.clean_for_speech(body)) for title, body in parts]
+        parts = []
+        for t, path in scripts:
+            t, meta = extras.parse_meta(t)
+            title, body = writer.split_title(t, f"{d.month}月{d.day}日的独听")
+            # 同名的 .png/.jpg 就是这一期的封面，例如 input/2027-01-03-1.png
+            cover = next((os.path.splitext(path)[0] + x for x in (".png", ".jpg") if path and os.path.exists(os.path.splitext(path)[0] + x)), None)
+            parts.append((title, writer.clean_for_speech(body), meta, cover))
     else:
         items = news.fetch_all(cfg.get("feeds", []))
-        parts = [writer.write_script(cfg, items, d)]
+        title, body = writer.write_script(cfg, items, d)
+        parts = [(title, body, {"notes": "", "links": []}, None)]
 
-    for title, body in parts:
+    for title, body, *_ in parts:
         print(f"[main] 标题：{title}（{len(body)} 字）")
     if args.dry_run:
-        for _, body in parts:
+        for _, body, *_ in parts:
             print(body)
         return 0
 
@@ -93,11 +99,12 @@ def main() -> int:
     base_id = f"{now:%Y-%m-%d-%H%M}"  # 每次运行一个新编号，补跑也不会顶掉已有的节目
     first_audio, first_title = None, None
     many = len(parts) > 1
-    for n, (title, body) in enumerate(parts, 1):
+    for n, (title, body, meta, cover) in enumerate(parts, 1):
         ep_id = f"{base_id}-{n}" if many else base_id
         audio_rel, text_rel = f"episodes/{ep_id}.mp3", f"episodes/{ep_id}.txt"
         audio_path = os.path.join(args.site_dir, audio_rel)
-        tts.synthesize(body, audio_path, v.get("name", "zh-CN-XiaoxiaoNeural"), v.get("rate", "+0%"), v.get("pitch", "+0Hz"))
+        cues = tts.synthesize(body, audio_path, v.get("name", "zh-CN-XiaoxiaoNeural"), v.get("rate", "+0%"), v.get("pitch", "+0Hz"))
+        seconds = tts.mp3_seconds(audio_path)  # 在写章节之前算，章节信息会让文件稍微变大
         with open(os.path.join(args.site_dir, text_rel), "w", encoding="utf-8") as f:
             f.write(f"{title}\n\n{body}\n")
         # 第 1 期的发布时间最新，在播客里排最上面；后面的每期早 1 分钟
@@ -107,12 +114,25 @@ def main() -> int:
             "date": f"{d:%Y-%m-%d}",
             "title": f"{d.month}/{d.day} {title}",
             "summary": body[:120].replace("\n", " ") + "…",
+            "notes": extras.notes_text(meta, ""),
             "audio": audio_rel,
             "text": text_rel,
-            "bytes": os.path.getsize(audio_path),
-            "seconds": tts.mp3_seconds(audio_path),
+            "seconds": seconds,
             "published": published.isoformat(),
         }
+        if cues:
+            vtt_rel = f"episodes/{ep_id}.vtt"
+            extras.write_vtt(cues, os.path.join(args.site_dir, vtt_rel))
+            ep["transcript"], ep["page"] = vtt_rel, f"episodes/{ep_id}.html"
+            chs = extras.chapters_from_cues(cues)
+            if chs and extras.embed_chapters(audio_path, chs, seconds):
+                print(f"[main] 写入 {len(chs)} 个章节")
+        img = extras.copy_cover(cover, args.site_dir, ep_id)
+        if img:
+            ep["image"] = img
+        if not ep["notes"]:
+            del ep["notes"]
+        ep["bytes"] = os.path.getsize(audio_path)
         eps = site.build(args.site_dir, args.site_url, cfg["show"], ep)
         print(f"[main] 完成：{audio_rel}（约 {ep['seconds'] // 60} 分 {ep['seconds'] % 60} 秒），网站共 {len(eps)} 期")
         if first_audio is None:

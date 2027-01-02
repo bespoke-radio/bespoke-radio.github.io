@@ -12,6 +12,10 @@ target_chars = 4600
 # 网站上保留最近几期（旧的会自动删掉，免得仓库越来越大）
 keep_episodes = 14
 
+[music]
+# 片头、换段、片尾配乐（魔王魂）。曲子只在运行时下载到私有缓存，不放进仓库
+enabled = true
+
 [voice]
 # 晓晓（女声）。男声可以改成 "zh-CN-YunxiNeural"
 name = "zh-CN-XiaoxiaoNeural"

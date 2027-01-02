@@ -15,7 +15,10 @@ import sys
 import tomllib
 from datetime import datetime, timedelta
 
-from . import extras, google_tts, news, site, tts, writer
+import json
+import shutil
+
+from . import extras, google_tts, music, news, site, tts, writer
 
 
 def today_tokyo():
@@ -118,6 +121,9 @@ def main() -> int:
     base_id = f"{now:%Y-%m-%d-%H%M}"  # 每次运行一个新编号，补跑也不会顶掉已有的节目
     first_audio, first_title = None, None
     many = len(parts) > 1
+    # 配乐（魔王魂）：曲子在私有缓存里，拿不到就照常发布不带配乐的版本
+    mcfg = cfg.get("music", {})
+    tracks = music.ensure_tracks(os.environ.get("BGM_CACHE", "bgmcache")) if mcfg.get("enabled") else None
     for n, (title, body, meta, cover) in enumerate(parts, 1):
         ep_id = f"{base_id}-{n}" if many else base_id
         audio_rel, text_rel = f"episodes/{ep_id}.mp3", f"episodes/{ep_id}.txt"
@@ -126,6 +132,23 @@ def main() -> int:
             cues = google_tts.synthesize(body, audio_path, v["name"], v.get("language", "ja-JP"), float(v.get("rate", 1.0)))
         else:
             cues = tts.synthesize(body, audio_path, v.get("name", "zh-CN-XiaoxiaoNeural"), v.get("rate", "+0%"), v.get("pitch", "+0Hz"))
+        bounds = extras.chapters_from_cues(cues, show.get("opening_label", "开场")) if cues else []
+        mixed = False
+        if tracks and cues:
+            # 人声原件留在 voice/ 下，以后调整配乐时可以重新混，不用重新念
+            voice_rel = f"voice/{ep_id}.mp3"
+            voice_path = os.path.join(args.site_dir, voice_rel)
+            os.makedirs(os.path.dirname(voice_path), exist_ok=True)
+            shutil.move(audio_path, voice_path)
+            with open(os.path.splitext(voice_path)[0] + ".json", "w", encoding="utf-8") as f:
+                json.dump({"cues": cues, "bounds": bounds}, f, ensure_ascii=False)
+            res = music.mix(voice_path, cues, bounds, tracks, show.get("language", "zh-CN"), audio_path)
+            if res:
+                cues, bounds = res
+                mixed = True
+                print("[main] 已配乐")
+            else:
+                shutil.copyfile(voice_path, audio_path)
         seconds = tts.mp3_seconds(audio_path)  # 在写章节之前算，章节信息会让文件稍微变大
         with open(os.path.join(args.site_dir, text_rel), "w", encoding="utf-8") as f:
             f.write(f"{title}\n\n{body}\n")
@@ -142,11 +165,14 @@ def main() -> int:
             "seconds": seconds,
             "published": published.isoformat(),
         }
+        if mixed:
+            ep["notes"] = (ep["notes"] + "\n\n" + music.CREDIT).strip()
+            ep["voice"], ep["music"] = voice_rel, True
         if cues:
             vtt_rel = f"episodes/{ep_id}.vtt"
             extras.write_vtt(cues, os.path.join(args.site_dir, vtt_rel))
             ep["transcript"], ep["page"] = vtt_rel, f"episodes/{ep_id}.html"
-            chs = extras.chapters_from_cues(cues, show.get("opening_label", "开场"))
+            chs = bounds
             if chs and extras.embed_chapters(audio_path, chs, seconds, show.get("toc_label", "目录")):
                 print(f"[main] 写入 {len(chs)} 个章节")
         img = extras.copy_cover(cover, args.site_dir, ep_id)

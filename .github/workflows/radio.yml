@@ -32,8 +32,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 安装 edge-tts
-        run: pip install -r requirements.txt
+      - name: 安装 edge-tts 和 ffmpeg
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+
+      - name: 取回缓存的配乐曲子（私有缓存，不公开）
+        uses: actions/cache@v4
+        with:
+          path: bgmcache
+          key: maou-demo-v1
 
       - name: 取出已经发布的节目（gh-pages 分支）
         env:
@@ -51,6 +59,7 @@ jobs:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           SCRIPT_TEXT: ${{ github.event.inputs.script_text }}
           SITE_URL: ${{ vars.SITE_URL }}
+          BGM_CACHE: bgmcache
         run: |
           if [ -z "$SITE_URL" ]; then
             owner="${GITHUB_REPOSITORY_OWNER,,}"

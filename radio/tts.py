@@ -40,5 +40,11 @@ def synthesize(text: str, out_path: str, voice: str, rate: str = "+0%", pitch: s
 
 
 def mp3_seconds(path: str) -> int:
-    """edge-tts 默认输出 48kbps 的 mp3，用文件大小估算时长（不需要 ffmpeg）。"""
-    return max(1, round(os.path.getsize(path) * 8 / 48000))
+    """时长（秒）。有 ffprobe 就用它量；没有就按 edge-tts 默认的 48kbps 用文件大小估算。"""
+    try:
+        import subprocess
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                           capture_output=True, text=True, timeout=60)
+        return max(1, round(float(r.stdout.strip())))
+    except Exception:
+        return max(1, round(os.path.getsize(path) * 8 / 48000))

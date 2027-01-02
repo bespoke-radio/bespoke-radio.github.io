@@ -61,7 +61,7 @@ def add_episode(site_dir: str, ep: dict, keep: int) -> list[dict]:
     eps.append(ep)
     eps.sort(key=lambda e: e["published"], reverse=True)
     for old in eps[keep:]:  # 删掉太旧的
-        for k in ("audio", "text", "image", "transcript", "page"):
+        for k in ("audio", "text", "image", "transcript", "page", "voice"):
             fp = os.path.join(site_dir, old.get(k, ""))
             if old.get(k) and os.path.exists(fp):
                 os.remove(fp)

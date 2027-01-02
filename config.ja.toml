@@ -20,6 +20,10 @@ links_label = "関連リンク"
 opening_label = "オープニング"
 toc_label = "目次"
 
+[music]
+# 片头、换段、片尾配乐（魔王魂）。曲子只在运行时下载到私有缓存，不放进仓库
+enabled = true
+
 [voice]
 # Google Cloud Text-to-Speech（需要仓库 Secret：GOOGLE_TTS_API_KEY）
 engine = "google"

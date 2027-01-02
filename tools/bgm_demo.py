@@ -54,10 +54,11 @@ def main():
     print({k: [bool(x) for x in v] for k, v in links.items()})
     need = {"01n": links["acoustic01"][0], "01l": links["acoustic01"][1], "26l": links["acoustic26"][1],
             "13n": links["acoustic13"][0], "01bn": links["acoustic01b"][0]}
+    missing = [k for k, u in need.items() if not u]
+    if missing:
+        sys.exit(f"找不到下载链接：{missing}")  # 先全部确认再下载，不浪费每天 5 首的额度
     files = {}
     for k, u in need.items():
-        if not u:
-            sys.exit(f"找不到下载链接：{k}")
         files[k] = os.path.join(tmp, k + ".mp3")
         with open(files[k], "wb") as f:
             f.write(get(u))

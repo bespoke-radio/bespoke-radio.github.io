@@ -2,6 +2,11 @@ name: 背景音乐混音样例
 
 on:
   workflow_dispatch:
+    inputs:
+      probe:
+        description: "只试下载一个文件看看"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,6 +31,8 @@ jobs:
             "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site
           rm -rf site/.git site/samples/bgm2
       - name: 生成试听
+        env:
+          PROBE: ${{ github.event.inputs.probe == 'true' && '1' || '' }}
         run: python3 tools/bgm_demo.py site/samples/bgm2 "https://${GITHUB_REPOSITORY_OWNER,,}.github.io"
       - name: 发布
         env:

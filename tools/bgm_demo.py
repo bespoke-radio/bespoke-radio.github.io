@@ -9,8 +9,11 @@ UA = {"User-Agent": "radio/1.0"}
 OUT, SITE = sys.argv[1], sys.argv[2].rstrip("/")
 
 
-def get(u):
-    return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120).read()
+def get(u, ref=None):
+    h = dict(UA)
+    if ref:
+        h["Referer"] = ref
+    return urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=120).read()
 
 
 def mp3_links(page):
@@ -61,11 +64,20 @@ def main():
     missing = [k for k, u in need.items() if not u]
     if missing:
         sys.exit(f"找不到下载链接：{missing}")  # 先全部确认再下载，不浪费每天 5 首的额度
+    ref = {"01n": pages["acoustic01"], "01l": pages["acoustic01"], "26l": pages["acoustic26"],
+           "13n": pages["acoustic13"], "01bn": pages["acoustic01b"]}
+    if os.environ.get("PROBE"):
+        d = get(need["01n"], ref["01n"])
+        print("PROBE", len(d), d[:300])
+        sys.exit(0)
     files = {}
     for k, u in need.items():
         files[k] = os.path.join(tmp, k + ".mp3")
+        d = get(u, ref[k])
+        if not (d[:3] == b"ID3" or d[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2")):
+            sys.exit(f"{k} 下载到的不是 mp3：{d[:120]!r}")
         with open(files[k], "wb") as f:
-            f.write(get(u))
+            f.write(d)
     demos = [
         ("demo-zh.mp3", "中文：高频音那期的开头", "开场「さわやかな夏の風」→ 垫底「海辺のラジオ」ループ版 → 结尾「アコースティック13」",
          files["01n"], files["26l"], files["13n"], f"{SITE}/episodes/2027-01-02-0634.mp3"),

@@ -5,7 +5,8 @@ def get(u):
     return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read().decode("utf-8", "replace")
 base = "https://incompetech.com/music/royalty-free/"
 html = get(base + "music.html")
-srcs = re.findall(r'src="([^"]+)"', html) + re.findall(r'"([^"]+\.json)"', html)
+print(html[:3000])
+srcs = re.findall(r'src=["\']?([^"\' >]+)', html) + re.findall(r'"([^"]+\.json)"', html)
 print("SRCS", srcs)
 for s in srcs:
     u = s if s.startswith("http") else urllib.request.urljoin(base, s)

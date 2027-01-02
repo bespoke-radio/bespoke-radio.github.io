@@ -41,13 +41,17 @@ def clip(src, dst, start=0, dur=30):
        "-ac", "2", "-b:a", "128k", dst)
 
 
-def mix(music, voice, dst, voice_sec=45, intro=5, tail=5, bed=0.45):
+def mix(music, voice, dst, voice_sec=45, intro=5, tail=5, bed=0.3):
     """开场先放 intro 秒音乐；人声开始后音乐自动压低；人声结束后音乐回升再淡出。"""
     total = intro + voice_sec + tail
+    end = intro + voice_sec
+    # 开场满音量 → 说话前 1.5 秒降到垫底音量 → 说完后 1.5 秒升回来
+    vol = (f"if(lt(t,{intro-1.5}),1,if(lt(t,{intro}),1-(1-{bed})*(t-{intro-1.5})/1.5,"
+           f"if(lt(t,{end}),{bed},min(1,{bed}+(1-{bed})*(t-{end})/1.5))))")
     fc = (f"[1:a]atrim=0:{voice_sec},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,"
           f"adelay={intro*1000},apad=whole_dur={total},asplit=2[v1][v2];"
-          f"[0:a]atrim=0:{total},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,volume={bed}[m];"
-          f"[m][v1]sidechaincompress=threshold=0.02:ratio=14:attack=120:release=900[md];"
+          f"[0:a]atrim=0:{total},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,volume='{vol}':eval=frame[m];"
+          f"[m][v1]sidechaincompress=threshold=0.03:ratio=6:attack=80:release=700[md];"
           f"[md][v2]amix=inputs=2:duration=first:normalize=0,afade=t=in:d=1,afade=t=out:st={total-4}:d=4[out]")
     ff("-i", music, "-i", voice, "-filter_complex", fc, "-map", "[out]", "-b:a", "96k", dst)
 

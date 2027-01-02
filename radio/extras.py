@@ -41,6 +41,7 @@ def _ts(t: float) -> str:
 
 
 def write_vtt(cues: list[tuple[float, float, str]], path: str) -> None:
+    cues = [c for c in cues if c[1] > c[0]]  # 不念的小标题只用来做章节，不放进文字稿
     lines = ["WEBVTT", ""]
     for i, (a, b, t) in enumerate(cues, 1):
         nxt = cues[i][0] if i < len(cues) else b

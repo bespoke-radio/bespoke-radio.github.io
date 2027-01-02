@@ -91,11 +91,22 @@ def _request(text: str, lang: str, voice: str, rate: float, tries: int = 4) -> b
 
 
 def synthesize(text: str, out_path: str, voice: str, lang: str = "ja-JP", rate: float = 1.0,
-               gap: float = 0.35) -> list:
-    """生成 mp3，返回每句的 (开始秒, 结束秒, 文字)。段与段之间加一点停顿。"""
+               gap: float = 0.35, head_gap: float = 0.8) -> list:
+    """生成 mp3，返回每句的 (开始秒, 结束秒, 文字)。段与段之间加一点停顿。
+
+    “オープニング”“第一部：……”“エンディング”这样的小标题不念出来，
+    只在那里停一下，并记下时间，用来做章节。
+    """
+    from .extras import HEAD_RE
+
     pcm, cues, sr, t = bytearray(), [], 24000, 0.0
     silence = b"\x00\x00" * int(sr * gap)
     for sents in _chunks(text):
+        if len(sents) == 1 and HEAD_RE.match(sents[0]):
+            cues.append((round(t, 3), round(t, 3), sents[0]))
+            pcm += b"\x00\x00" * int(sr * head_gap)
+            t += head_gap
+            continue
         data = _request("".join(_speakable(x) for x in sents), lang, voice, rate)
         with wave.open(io.BytesIO(data)) as w:
             sr = w.getframerate()

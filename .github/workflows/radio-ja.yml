@@ -10,6 +10,10 @@ on:
         description: "用测试稿试跑，不发布"
         type: boolean
         default: true
+      reset:
+        description: "先清空已发布的日语节目再生成（重做全部节目时用）"
+        type: boolean
+        default: false
       text_file:
         description: "直接念仓库里的这份稿子（例如 input/ja/archive/01-painting.txt）"
         required: false
@@ -48,6 +52,7 @@ jobs:
             "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site \
             || mkdir -p site
           rm -rf site/.git
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then rm -rf site/ja; echo "已清空日语节目"; fi
 
       - name: 生成日语节目
         env:

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>1/1 小泽一郎：拆了一辈子政党的人，八十四岁又建了一个</title>
+<style>body{font-family:system-ui,sans-serif;max-width:680px;margin:0 auto;padding:0 1em 4em;line-height:1.7}
+.bar{position:sticky;top:0;background:#fff;padding:.8em 0;border-bottom:1px solid #ddd}audio{width:100%}
+p.c{margin:.35em 0;padding:.15em .4em;border-radius:6px;cursor:pointer;color:#555}
+p.c.on{background:#ffe9b8;color:#000}</style></head><body>
+<div class="bar"><a href="../index.html">← 返回</a><h1 style="font-size:1.1em">1/1 小泽一郎：拆了一辈子政党的人，八十四岁又建了一个</h1>
+<audio id="a" controls preload="metadata" src="2027-01-01-1507-1c.mp3"></audio></div>
+<div id="t"></div>
+<script>
+const a=document.getElementById('a'),box=document.getElementById('t');
+function sec(s){const p=s.split(':');return (+p[0])*3600+(+p[1])*60+parseFloat(p[2]);}
+fetch('2027-01-01-1507-1.vtt').then(r=>r.text()).then(v=>{
+  const cues=[];v.split(/\n\n+/).forEach(b=>{const l=b.trim().split('\n');const i=l.findIndex(x=>x.includes('-->'));
+    if(i<0)return;const [s,e]=l[i].split('-->').map(x=>sec(x.trim()));cues.push({s,e,t:l.slice(i+1).join(' ')});});
+  cues.forEach((c,i)=>{const p=document.createElement('p');p.className='c';p.textContent=c.t;
+    p.onclick=()=>{a.currentTime=c.s+0.01;a.play();};box.appendChild(p);c.el=p;});
+  let cur=-1;a.addEventListener('timeupdate',()=>{const t=a.currentTime;
+    const i=cues.findIndex(c=>t>=c.s&&t<c.e);if(i!==cur){if(cur>=0)cues[cur].el.classList.remove('on');
+    if(i>=0){cues[i].el.classList.add('on');cues[i].el.scrollIntoView({block:'center',behavior:'smooth'});}cur=i;}});
+});
+</script></body></html>

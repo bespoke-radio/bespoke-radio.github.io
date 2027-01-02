@@ -1,0 +1,266 @@
+[
+ {
+  "id": "2027-01-02-1755",
+  "date": "2027-01-02",
+  "title": "1/2 聞こえる人と聞こえない人がいる音、店先の高周波音は誰が使っているのか",
+  "summary": "オープニング  おはようございます。独聴の時間です。  こんな経験はありませんか。商業施設やオフィスビルの入口を通ったとき、耳の奥に、細くて高い、キーンという音が入ってくる。昔のブラウン管テレビがつけっぱなしになっているときのような音です。…",
+  "notes": "店やビルの入口で、キーンという音が聞こえる人と、まったく聞こえない人がいます。ネズミよけの超音波と、若者を追い払うための「モスキート」を分けて、イギリス、ヨーロッパ、アメリカ、韓国、日本での使われ方と論争、効き目、体への影響、そして聞こえるかどうかが主に年齢で決まる理由を紹介します。\n\n関連リンク：\n欧州評議会議員会議：若者を追い払う音響装置の禁止を勧告（2010年）：https://pace.coe.int/en/news/3000/pace-calls-for-ban-on-acoustic-youth-dispersal-devices\nベルギー連邦保健省：超音波を出す消費者向け製品：https://www.health.belgium.be/en/ultrasonic-consumer-products\nアメリカFTC：超音波害虫駆除器メーカーへの警告（2001年）：https://www.ftc.gov/node/40600\nJ-CAST：足立区の公園にモスキート設置（2009年）：https://www.j-cast.com/2009/05/20041482.html\n国民生活センター：超音波害虫駆除器のテスト（2020年）：https://www.kokusen.go.jp/news/data/n-20200716_4.html\n\n音楽：魔王魂",
+  "audio": "episodes/2027-01-02-1755.mp3",
+  "text": "episodes/2027-01-02-1755.txt",
+  "seconds": 825,
+  "published": "2027-01-02T17:55:22+09:00",
+  "transcript": "episodes/2027-01-02-1755.vtt",
+  "page": "episodes/2027-01-02-1755.html",
+  "image": "episodes/2027-01-02-1755-cover.png",
+  "bytes": 6611082,
+  "number": 5,
+  "voice": "voice/2027-01-02-1755.mp3",
+  "music": true,
+  "music_plan": {
+   "opening": [
+    0.0,
+    51.33
+   ],
+   "buttons": [
+    137.83,
+    279.03,
+    426.46,
+    524.26,
+    621.85,
+    697.58,
+    745.36
+   ],
+   "ending": [
+    799.11,
+    825.58
+   ],
+   "ref": {
+    "intro": [
+     0.5,
+     3.5,
+     -19.9
+    ],
+    "button": [
+     138.73,
+     139.73,
+     -25.5
+    ],
+    "outro": [
+     807.61,
+     811.61,
+     -17.8
+    ]
+   }
+  }
+ },
+ {
+  "id": "2027-01-02-1439",
+  "date": "2027-01-02",
+  "title": "1/2 バフェット最後の大勝負、なぜグーグルだったのか",
+  "summary": "オープニング  おはようございます。独聴の時間です。  今日は、お金とテクノロジーの話です。ハイテク株はよくわからない、と生涯言い続けてきた投資家が、人生の最後の一年あまりで、数百億ドル分のグーグル株を買っていました。その人はウォーレン・バ…",
+  "notes": "ハイテク株はわからないと言い続けてきたバフェットが、晩年、バークシャー・ハサウェイによるグーグル株の購入を自ら始めていました。AIへの投資を鉄道や電力会社にたとえた言葉、グーグルの自社製チップTPUの成り立ちとコストの強み、チップから利用者までつながる構造、そして懸念を口にしながら買い増した姿を紹介します。\n\n関連リンク：\nFortune：バフェット氏、バークシャーのグーグル投資について語る（2026年7月16日）：https://fortune.com/2026/07/16/warren-buffett-google-berkshire-ai-race/\nGoogle Cloud：TPUの歴史：https://cloud.google.com/transform/ai-specialized-chips-tpu-history-gen-ai/\nGoogle：第7世代TPU「Ironwood」：https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-tpu-age-of-inference/\n\n音楽：魔王魂",
+  "audio": "episodes/2027-01-02-1439.mp3",
+  "text": "episodes/2027-01-02-1439.txt",
+  "seconds": 892,
+  "published": "2027-01-02T14:39:56+09:00",
+  "transcript": "episodes/2027-01-02-1439.vtt",
+  "page": "episodes/2027-01-02-1439.html",
+  "image": "episodes/2027-01-02-1439-cover.png",
+  "bytes": 7142683,
+  "number": 4,
+  "voice": "voice/2027-01-02-1439.mp3",
+  "music": true,
+  "music_plan": {
+   "opening": [
+    0.0,
+    52.73
+   ],
+   "buttons": [
+    140.84,
+    277.15,
+    425.01,
+    651.68,
+    803.31
+   ],
+   "ending": [
+    865.51,
+    891.98
+   ],
+   "ref": {
+    "intro": [
+     0.5,
+     3.5,
+     -19.8
+    ],
+    "button": [
+     141.74,
+     142.74,
+     -25.4
+    ],
+    "outro": [
+     874.01,
+     878.01,
+     -17.7
+    ]
+   }
+  }
+ },
+ {
+  "id": "2027-01-02-1437",
+  "date": "2027-01-02",
+  "title": "1/2 小沢一郎、政党を壊し続けた人が84歳でまた党をつくった",
+  "summary": "オープニング  おはようございます。独聴の時間です。  今日取り上げるのは、日本の政治家、小沢一郎です。国会にいたのは五十六年あまり。自分の手でいくつもの政党を壊し、また自分の手でいくつもの政党をつくってきました。2026年には議席を失いま…",
+  "notes": "2026年の衆院選で落選し、中曽根康弘元首相が持つ戦後最多当選の記録に並べなかった小沢一郎氏。その年の12月には、小沢氏を中心とする新しい「自由党」が結成されました。この二つの出来事から始めて、田中角栄の弟子、自民党幹事長、1993年の離党、そして何度も繰り返した党の解体と結成をたどり、日本の政治がなぜこの人を避けて通れないのかを考えます。\n\n関連リンク：\n共同通信：落選の小沢一郎氏、政治活動の継続を表明（熊本日日新聞）：https://kumanichi.com/articles/1997277\nIchirō Ozawa（英語版ウィキペディア）：https://en.wikipedia.org/wiki/Ichiro_Ozawa\n\n音楽：魔王魂",
+  "audio": "episodes/2027-01-02-1437.mp3",
+  "text": "episodes/2027-01-02-1437.txt",
+  "seconds": 945,
+  "published": "2027-01-02T14:37:09+09:00",
+  "transcript": "episodes/2027-01-02-1437.vtt",
+  "page": "episodes/2027-01-02-1437.html",
+  "image": "episodes/2027-01-02-1437-cover.png",
+  "bytes": 7569927,
+  "number": 3,
+  "voice": "voice/2027-01-02-1437.mp3",
+  "music": true,
+  "music_plan": {
+   "opening": [
+    0.0,
+    53.28
+   ],
+   "buttons": [
+    166.2,
+    249.07,
+    412.49,
+    554.28,
+    667.66,
+    799.51
+   ],
+   "ending": [
+    918.84,
+    945.31
+   ],
+   "ref": {
+    "intro": [
+     0.5,
+     3.5,
+     -19.9
+    ],
+    "button": [
+     167.1,
+     168.1,
+     -25.5
+    ],
+    "outro": [
+     927.34,
+     931.34,
+     -17.8
+    ]
+   }
+  }
+ },
+ {
+  "id": "2027-01-02-1434",
+  "date": "2027-01-02",
+  "title": "1/2 道路を一本増やすと、かえって渋滞する理由",
+  "summary": "オープニング  おはようございます。独聴の時間です。  渋滞に巻き込まれたとき、「もう一本道路があればいいのに」と思ったことはありませんか。ところが、道路を一本増やしたせいで、かえって全員が遅くなる。逆に、道路を一本なくしたら、流れがよくな…",
+  "notes": "道路を一本増やしたのに、かえって渋滞がひどくなる。道路をなくしたら、流れがよくなる。そんな不思議な現象を、ソウルで高架道路を撤去した話から始めて、1968年にブライスが計算したパラドックス、ばねや電気回路で起きる同じ現象、「道路を造るほど車が増える」法則、そして混雑課金まで、順番にひもといていきます。\n\n関連リンク：\nブライスのパラドックス論文の英訳（Transportation Science、2005年）：https://supernet.isenberg.umass.edu/articles/braesstranslation.html\n清渓川（ソウル施設公団）：https://www.sisul.or.kr/global/main/en/sub/cheonggyecheon.jsp\n\n音楽：魔王魂",
+  "audio": "episodes/2027-01-02-1434.mp3",
+  "text": "episodes/2027-01-02-1434.txt",
+  "seconds": 862,
+  "published": "2027-01-02T14:34:35+09:00",
+  "transcript": "episodes/2027-01-02-1434.vtt",
+  "page": "episodes/2027-01-02-1434.html",
+  "image": "episodes/2027-01-02-1434-cover.png",
+  "bytes": 6903818,
+  "number": 2,
+  "voice": "voice/2027-01-02-1434.mp3",
+  "music": true,
+  "music_plan": {
+   "opening": [
+    0.0,
+    53.27
+   ],
+   "buttons": [
+    193.16,
+    399.96,
+    509.87,
+    631.16,
+    751.92
+   ],
+   "ending": [
+    835.69,
+    862.15
+   ],
+   "ref": {
+    "intro": [
+     0.5,
+     3.5,
+     -19.8
+    ],
+    "button": [
+     194.06,
+     195.06,
+     -25.4
+    ],
+    "outro": [
+     844.19,
+     848.19,
+     -17.7
+    ]
+   }
+  }
+ },
+ {
+  "id": "2027-01-02-1431",
+  "date": "2027-01-02",
+  "title": "1/2 人間のように絵を描くAI",
+  "summary": "オープニング  おはようございます。独聴の時間です。今日のテーマは、ひとつだけ。AIは、人間のように絵を描けるのか、という話です。  といっても、上手い下手の話ではありません。気になるのは、描いていく「過程」のほうです。  イラストレーター…",
+  "notes": "AIは、人間のように一筆ずつ絵を描けるのか。画家の描く順番から話を始め、1990年の「ペイント・バイ・ナンバーズ」、拡散モデルが「逆向きに」描き方を学ぶしくみ、キャンバスを見ながら描き直すAI、お絵かきソフトの中で直接筆を動かす新しい試み、そしてまだ足りないものを紹介します。\n\n関連リンク：\nsketch-rnn（Google Research、2017年）：https://research.google/blog/teaching-machines-to-draw/\nInverse Painting（SIGGRAPH Asia 2024）：https://inversepainting.github.io\nSketchAgent（CVPR 2025）：https://openaccess.thecvf.com/content/CVPR2025/html/Vinker_SketchAgent_Language-Driven_Sequential_Sketch_Generation_CVPR_2025_paper.html\n絵を描くロボットFRIDA（カーネギーメロン大学、2023年）：https://www.cs.cmu.edu/news/2023/frida-robot\n\n音楽：魔王魂",
+  "audio": "episodes/2027-01-02-1431.mp3",
+  "text": "episodes/2027-01-02-1431.txt",
+  "seconds": 879,
+  "published": "2027-01-02T14:31:31+09:00",
+  "transcript": "episodes/2027-01-02-1431.vtt",
+  "page": "episodes/2027-01-02-1431.html",
+  "image": "episodes/2027-01-02-1431-cover.png",
+  "bytes": 7043831,
+  "number": 1,
+  "voice": "voice/2027-01-02-1431.mp3",
+  "music": true,
+  "music_plan": {
+   "opening": [
+    0.0,
+    98.2
+   ],
+   "buttons": [
+    202.31,
+    392.34,
+    553.24,
+    711.62,
+    754.57,
+    828.07
+   ],
+   "ending": [
+    853.15,
+    879.62
+   ],
+   "ref": {
+    "intro": [
+     0.5,
+     3.5,
+     -20.2
+    ],
+    "button": [
+     203.21,
+     204.21,
+     -25.8
+    ],
+    "outro": [
+     861.65,
+     865.65,
+     -18.1
+    ]
+   }
+  }
+ }
+]

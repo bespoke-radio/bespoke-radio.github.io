@@ -1,0 +1,272 @@
+[
+ {
+  "id": "2027-01-02-0634",
+  "date": "2027-01-02",
+  "title": "1/2 只有一部分人听得见的声音：店门口的高频音，到底是谁在用",
+  "summary": "早上好，欢迎收听独听。今天是二零二七年一月二日，星期六。  不知道你有没有过这样的经历：走过某个商场或者办公楼的门口，耳朵里突然钻进一阵细细的、尖尖的“吱”声，有点像老电视机开着时发出的那种声音。你下意识地看看身边的人，结果别人一脸平静，好…",
+  "notes": "走过商场门口，有人听到刺耳的“吱”声，有人什么都听不到。这一期分清驱鼠超声波和专门赶年轻人的 Mosquito，看它们在英国、欧洲、美国、韩国和日本怎么用、怎么吵、有没有用、会不会伤人，以及为什么听不听得到主要看年龄。\n\n相关链接：\n欧洲委员会议会建议禁止驱赶年轻人的声波装置（2010）：https://pace.coe.int/en/news/3000/pace-calls-for-ban-on-acoustic-youth-dispersal-devices\n比利时联邦卫生部：超声波消费产品：https://www.health.belgium.be/en/ultrasonic-consumer-products\n美国 FTC 警告超声波驱虫器厂商（2001）：https://www.ftc.gov/node/40600\nJ-CAST：足立区公园设置 Mosquito（2009）：https://www.j-cast.com/2009/05/20041482.html\n国民生活センター：超声波驱虫器测试（2020）：https://www.kokusen.go.jp/news/data/n-20200716_4.html\n\n音楽：魔王魂",
+  "audio": "episodes/2027-01-02-0634.mp3",
+  "text": "episodes/2027-01-02-0634.txt",
+  "seconds": 940,
+  "published": "2027-01-02T06:34:31+09:00",
+  "transcript": "episodes/2027-01-02-0634.vtt",
+  "page": "episodes/2027-01-02-0634.html",
+  "image": "episodes/2027-01-02-0634-cover.png",
+  "bytes": 7526370,
+  "number": 5,
+  "voice": "voice/2027-01-02-0634.mp3",
+  "music": true,
+  "music_plan": {
+   "opening": [
+    0.0,
+    47.67
+   ],
+   "buttons": [
+    136.94,
+    307.83,
+    482.28,
+    608.45,
+    723.02,
+    804.77
+   ],
+   "ending": [
+    913.42,
+    939.89
+   ],
+   "ref": {
+    "intro": [
+     0.5,
+     3.5,
+     -23.2
+    ],
+    "button": [
+     137.84,
+     138.84,
+     -27.4
+    ],
+    "outro": [
+     921.92,
+     925.92,
+     -19.9
+    ]
+   }
+  }
+ },
+ {
+  "id": "2027-01-01-1507-1",
+  "date": "2027-01-01",
+  "title": "1/1 小泽一郎：拆了一辈子政党的人，八十四岁又建了一个",
+  "summary": "早上好，新年快乐，欢迎收听AI早班车。今天是二零二七年一月一日，星期五，元旦。新年第一期，我们来聊一个日本政坛的人物。他在国会待了五十六年多，亲手拆掉过好几个政党，又亲手建起好几个政党。去年他丢掉了议席，可就在圣诞节那天，一个以他为中心的新…",
+  "audio": "episodes/2027-01-01-1507-1c.mp3",
+  "text": "episodes/2027-01-01-1507-1.txt",
+  "bytes": 7778469,
+  "seconds": 971,
+  "published": "2027-01-01T15:07:40+09:00",
+  "number": 3,
+  "guid": "https://bespoke-radio.github.io/2027-01-01-20270101T150740",
+  "transcript": "episodes/2027-01-01-1507-1.vtt",
+  "page": "episodes/2027-01-01-1507-1.html",
+  "image": "episodes/2027-01-01-1507-1-cover.png",
+  "notes": "2026 年众院选落选，没能追平中曾根的战后最多当选纪录；12 月又有一个以他为中心的新“自由党”成立。这一期从这两件事讲起，回顾小泽一郎从田中角荣的弟子、自民党干事长，到 1993 年离党、一次次拆党建党的一生，以及日本政坛为什么总绕不开他。\n\n相关链接：\n共同社：小泽一郎落选后表示继续政治活动（熊本日日新闻）：https://kumanichi.com/articles/1997277\nIchirō Ozawa（英文维基百科）：https://en.wikipedia.org/wiki/Ichiro_Ozawa\n\n音楽：魔王魂",
+  "voice": "voice/2027-01-01-1507-1.mp3",
+  "music": true,
+  "music_plan": {
+   "opening": [
+    0.0,
+    47.02
+   ],
+   "buttons": [
+    164.21,
+    247.41,
+    404.69,
+    539.75,
+    655.89,
+    783.91
+   ],
+   "ending": [
+    944.89,
+    971.36
+   ],
+   "ref": {
+    "intro": [
+     0.5,
+     3.5,
+     -23.2
+    ],
+    "button": [
+     165.11,
+     166.11,
+     -27.4
+    ],
+    "outro": [
+     953.39,
+     957.39,
+     -19.9
+    ]
+   }
+  }
+ },
+ {
+  "id": "2027-01-01-1507-2",
+  "date": "2027-01-01",
+  "title": "1/1 巴菲特最后的大动作：为什么偏偏买了谷歌",
+  "summary": "早上好，这里是AI早班车新年的第二期。今天是二零二七年一月一日，星期五。上一期我们聊了日本政坛的小泽一郎，这一期换个方向，聊金融和科技：一个一辈子说自己看不懂科技股的投资人，为什么在人生的最后一年多，带着伯克希尔·哈撒韦买进了几百亿美元的谷…",
+  "audio": "episodes/2027-01-01-1507-2c.mp3",
+  "text": "episodes/2027-01-01-1507-2.txt",
+  "bytes": 7641281,
+  "seconds": 954,
+  "published": "2027-01-01T15:06:40+09:00",
+  "number": 4,
+  "guid": "https://bespoke-radio.github.io/2027-01-01-20270101T150640",
+  "transcript": "episodes/2027-01-01-1507-2.vtt",
+  "page": "episodes/2027-01-01-1507-2.html",
+  "image": "episodes/2027-01-01-1507-2-cover.png",
+  "notes": "一辈子说自己看不懂科技股的巴菲特，晚年亲手发起了伯克希尔买谷歌。这一期聊他把 AI 投资比作铁路和电力公司的说法，谷歌自研芯片 TPU 的来历和成本优势，从芯片到用户的一整条链，以及他嘴上担心、手上加仓的反差。\n\n相关链接：\nFortune：巴菲特谈伯克希尔投资谷歌（2026-07-16）：https://fortune.com/2026/07/16/warren-buffett-google-berkshire-ai-race/\nGoogle Cloud：TPU 的历史：https://cloud.google.com/transform/ai-specialized-chips-tpu-history-gen-ai/\nGoogle：第七代 TPU Ironwood：https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-tpu-age-of-inference/\n\n音楽：魔王魂",
+  "voice": "voice/2027-01-01-1507-2.mp3",
+  "music": true,
+  "music_plan": {
+   "opening": [
+    0.0,
+    53.48
+   ],
+   "buttons": [
+    137.23,
+    283.85,
+    428.45,
+    646.67,
+    724.74,
+    816.7,
+    863.02
+   ],
+   "ending": [
+    927.76,
+    954.23
+   ],
+   "ref": {
+    "intro": [
+     0.5,
+     3.5,
+     -23.2
+    ],
+    "button": [
+     138.13,
+     139.13,
+     -27.4
+    ],
+    "outro": [
+     936.26,
+     940.26,
+     -19.9
+    ]
+   }
+  }
+ },
+ {
+  "date": "2026-12-31",
+  "title": "12/31 为什么多修一条路，反而更堵",
+  "summary": "晚上好，欢迎收听AI早班车。今天是十二月三十一日，星期四，跨年夜。今晚很多城市的路上会特别堵，所以今天这一期，我们就来聊一个和堵车有关、又特别反直觉的问题：为什么有时候多修一条路，交通反而变得更堵；而拆掉一条路，车流反而顺了？  这听起来像…",
+  "audio": "episodes/2026-12-31-2021-v3.mp3",
+  "text": "episodes/2026-12-31-2021-v2.txt",
+  "bytes": 7716069,
+  "seconds": 963,
+  "published": "2026-12-31T20:21:01+09:00",
+  "id": "2026-12-31-2021",
+  "number": 2,
+  "guid": "https://bespoke-radio.github.io/2026-12-31-20261231T202101",
+  "transcript": "episodes/2026-12-31-2021.vtt",
+  "page": "episodes/2026-12-31-2021.html",
+  "image": "episodes/2026-12-31-2021-cover.png",
+  "notes": "为什么多修一条路，交通反而可能更堵，拆掉一条路反而变顺？这一期从首尔拆掉清溪川高架路讲起，拆开一九六八年布雷斯算出来的悖论，再聊弹簧、电路和篮球场里的同类现象、“路越修车越多”的规律，以及拥堵收费这些办法。\n\n相关链接：\n布雷斯悖论论文英译（Transportation Science，2005）：https://supernet.isenberg.umass.edu/articles/braesstranslation.html\n清溪川（首尔设施公团）：https://www.sisul.or.kr/global/main/en/sub/cheonggyecheon.jsp\n\n音楽：魔王魂",
+  "voice": "voice/2026-12-31-2021.mp3",
+  "music": true,
+  "music_plan": {
+   "opening": [
+    0.0,
+    55.83
+   ],
+   "buttons": [
+    179.61,
+    404.01,
+    534.36,
+    697.85,
+    835.44
+   ],
+   "ending": [
+    937.12,
+    963.59
+   ],
+   "ref": {
+    "intro": [
+     0.5,
+     3.5,
+     -23.2
+    ],
+    "button": [
+     180.51,
+     181.51,
+     -27.4
+    ],
+    "outro": [
+     945.62,
+     949.62,
+     -19.9
+    ]
+   }
+  }
+ },
+ {
+  "id": "2026-12-31-1625",
+  "date": "2026-12-31",
+  "title": "12/31 像人一样画画的AI",
+  "summary": "开场。  早上好，欢迎收听《AI画室早班车》。今天这一期，我们只聊一个问题：AI能不能像人一样画画？  我说的不是画得像不像，而是“画的过程”像不像。你可能看过画师的延时视频。一张白纸，先是几根很轻的线，定一下大概的构图；然后起稿，把人物和…",
+  "audio": "episodes/2026-12-31-1625-v2.mp3",
+  "text": "episodes/2026-12-31-1625.txt",
+  "bytes": 7445499,
+  "seconds": 929,
+  "published": "2026-12-31T16:25:58+09:00",
+  "guid": "https://bespoke-radio.github.io/2026-12-31-20261231T162558",
+  "image": "episodes/2026-12-31-1625-cover.png",
+  "notes": "AI 能不能像人一样，一笔一笔地画画？这一期从画师的作画顺序讲起，聊早年的“按数字填色”，扩散模型为什么是“倒着学画画”，会看、会改的多模态 AI，以及直接在绘画软件里下笔的新尝试，最后说说它们还差什么。\n\n相关链接：\nsketch-rnn（Google Research，2017）：https://research.google/blog/teaching-machines-to-draw/\nInverse Painting（SIGGRAPH Asia 2024）：https://inversepainting.github.io\nSketchAgent（CVPR 2025）：https://openaccess.thecvf.com/content/CVPR2025/html/Vinker_SketchAgent_Language-Driven_Sequential_Sketch_Generation_CVPR_2025_paper.html\nFRIDA 绘画机器人（卡内基梅隆大学，2023）：https://www.cs.cmu.edu/news/2023/frida-robot\n\n音楽：魔王魂",
+  "number": 1,
+  "transcript": "episodes/2026-12-31-1625.vtt",
+  "page": "episodes/2026-12-31-1625.html",
+  "voice": "voice/2026-12-31-1625.mp3",
+  "music": true,
+  "music_plan": {
+   "opening": [
+    0.0,
+    88.6
+   ],
+   "buttons": [
+    162.51,
+    349.34,
+    528.61,
+    636.31,
+    690.47,
+    728.73,
+    790.08
+   ],
+   "ending": [
+    903.31,
+    929.78
+   ],
+   "ref": {
+    "intro": [
+     0.5,
+     3.5,
+     -23.2
+    ],
+    "button": [
+     163.41,
+     164.41,
+     -27.4
+    ],
+    "outro": [
+     911.81,
+     915.81,
+     -19.9
+    ]
+   }
+  }
+ }
+]

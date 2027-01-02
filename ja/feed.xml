@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+ <channel>
+  <title>独聴 · Audience of One</title>
+  <link>https://bespoke-radio.github.io/ja/</link>
+  <atom:link href="https://bespoke-radio.github.io/ja/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>たった一人のリスナーのためにつくる、プライベートなラジオ番組です。</description>
+  <language>ja</language>
+  <itunes:author>独聴</itunes:author>
+  <itunes:image href="https://bespoke-radio.github.io/ja/cover.png?v=7043654c"/>
+  <image><url>https://bespoke-radio.github.io/ja/cover.png?v=7043654c</url><title>独聴 · Audience of One</title><link>https://bespoke-radio.github.io/ja/</link></image>
+  <lastBuildDate>Sat, 02 Jan 2027 15:19:07 GMT</lastBuildDate>
+  <itunes:category text="Technology"/>
+  <itunes:explicit>false</itunes:explicit>
+  <itunes:block>Yes</itunes:block>
+  <item>
+   <title>1/2 聞こえる人と聞こえない人がいる音、店先の高周波音は誰が使っているのか</title>
+   <description>店やビルの入口で、キーンという音が聞こえる人と、まったく聞こえない人がいます。ネズミよけの超音波と、若者を追い払うための「モスキート」を分けて、イギリス、ヨーロッパ、アメリカ、韓国、日本での使われ方と論争、効き目、体への影響、そして聞こえるかどうかが主に年齢で決まる理由を紹介します。
+
+関連リンク：
+欧州評議会議員会議：若者を追い払う音響装置の禁止を勧告（2010年）：https://pace.coe.int/en/news/3000/pace-calls-for-ban-on-acoustic-youth-dispersal-devices
+ベルギー連邦保健省：超音波を出す消費者向け製品：https://www.health.belgium.be/en/ultrasonic-consumer-products
+アメリカFTC：超音波害虫駆除器メーカーへの警告（2001年）：https://www.ftc.gov/node/40600
+J-CAST：足立区の公園にモスキート設置（2009年）：https://www.j-cast.com/2009/05/20041482.html
+国民生活センター：超音波害虫駆除器のテスト（2020年）：https://www.kokusen.go.jp/news/data/n-20200716_4.html
+
+音楽：魔王魂
+
+同期テキスト：https://bespoke-radio.github.io/ja/episodes/2027-01-02-1755.html</description>
+   <pubDate>Sat, 02 Jan 2027 08:55:22 GMT</pubDate>
+   <guid isPermaLink="false">https://bespoke-radio.github.io/ja/2027-01-02-20270102T175522</guid>
+   <enclosure url="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1755.mp3" length="6611082" type="audio/mpeg"/>
+   <itunes:duration>00:13:45</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+   <itunes:image href="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1755-cover.png"/>
+   <podcast:transcript url="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1755.vtt" type="text/vtt" language="ja"/>
+   <itunes:episode>5</itunes:episode>
+   <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+   <title>1/2 バフェット最後の大勝負、なぜグーグルだったのか</title>
+   <description>ハイテク株はわからないと言い続けてきたバフェットが、晩年、バークシャー・ハサウェイによるグーグル株の購入を自ら始めていました。AIへの投資を鉄道や電力会社にたとえた言葉、グーグルの自社製チップTPUの成り立ちとコストの強み、チップから利用者までつながる構造、そして懸念を口にしながら買い増した姿を紹介します。
+
+関連リンク：
+Fortune：バフェット氏、バークシャーのグーグル投資について語る（2026年7月16日）：https://fortune.com/2026/07/16/warren-buffett-google-berkshire-ai-race/
+Google Cloud：TPUの歴史：https://cloud.google.com/transform/ai-specialized-chips-tpu-history-gen-ai/
+Google：第7世代TPU「Ironwood」：https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-tpu-age-of-inference/
+
+音楽：魔王魂
+
+同期テキスト：https://bespoke-radio.github.io/ja/episodes/2027-01-02-1439.html</description>
+   <pubDate>Sat, 02 Jan 2027 05:39:56 GMT</pubDate>
+   <guid isPermaLink="false">https://bespoke-radio.github.io/ja/2027-01-02-20270102T143956</guid>
+   <enclosure url="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1439.mp3" length="7142683" type="audio/mpeg"/>
+   <itunes:duration>00:14:52</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+   <itunes:image href="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1439-cover.png"/>
+   <podcast:transcript url="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1439.vtt" type="text/vtt" language="ja"/>
+   <itunes:episode>4</itunes:episode>
+   <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+   <title>1/2 小沢一郎、政党を壊し続けた人が84歳でまた党をつくった</title>
+   <description>2026年の衆院選で落選し、中曽根康弘元首相が持つ戦後最多当選の記録に並べなかった小沢一郎氏。その年の12月には、小沢氏を中心とする新しい「自由党」が結成されました。この二つの出来事から始めて、田中角栄の弟子、自民党幹事長、1993年の離党、そして何度も繰り返した党の解体と結成をたどり、日本の政治がなぜこの人を避けて通れないのかを考えます。
+
+関連リンク：
+共同通信：落選の小沢一郎氏、政治活動の継続を表明（熊本日日新聞）：https://kumanichi.com/articles/1997277
+Ichirō Ozawa（英語版ウィキペディア）：https://en.wikipedia.org/wiki/Ichiro_Ozawa
+
+音楽：魔王魂
+
+同期テキスト：https://bespoke-radio.github.io/ja/episodes/2027-01-02-1437.html</description>
+   <pubDate>Sat, 02 Jan 2027 05:37:09 GMT</pubDate>
+   <guid isPermaLink="false">https://bespoke-radio.github.io/ja/2027-01-02-20270102T143709</guid>
+   <enclosure url="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1437.mp3" length="7569927" type="audio/mpeg"/>
+   <itunes:duration>00:15:45</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+   <itunes:image href="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1437-cover.png"/>
+   <podcast:transcript url="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1437.vtt" type="text/vtt" language="ja"/>
+   <itunes:episode>3</itunes:episode>
+   <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+   <title>1/2 道路を一本増やすと、かえって渋滞する理由</title>
+   <description>道路を一本増やしたのに、かえって渋滞がひどくなる。道路をなくしたら、流れがよくなる。そんな不思議な現象を、ソウルで高架道路を撤去した話から始めて、1968年にブライスが計算したパラドックス、ばねや電気回路で起きる同じ現象、「道路を造るほど車が増える」法則、そして混雑課金まで、順番にひもといていきます。
+
+関連リンク：
+ブライスのパラドックス論文の英訳（Transportation Science、2005年）：https://supernet.isenberg.umass.edu/articles/braesstranslation.html
+清渓川（ソウル施設公団）：https://www.sisul.or.kr/global/main/en/sub/cheonggyecheon.jsp
+
+音楽：魔王魂
+
+同期テキスト：https://bespoke-radio.github.io/ja/episodes/2027-01-02-1434.html</description>
+   <pubDate>Sat, 02 Jan 2027 05:34:35 GMT</pubDate>
+   <guid isPermaLink="false">https://bespoke-radio.github.io/ja/2027-01-02-20270102T143435</guid>
+   <enclosure url="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1434.mp3" length="6903818" type="audio/mpeg"/>
+   <itunes:duration>00:14:22</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+   <itunes:image href="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1434-cover.png"/>
+   <podcast:transcript url="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1434.vtt" type="text/vtt" language="ja"/>
+   <itunes:episode>2</itunes:episode>
+   <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+   <title>1/2 人間のように絵を描くAI</title>
+   <description>AIは、人間のように一筆ずつ絵を描けるのか。画家の描く順番から話を始め、1990年の「ペイント・バイ・ナンバーズ」、拡散モデルが「逆向きに」描き方を学ぶしくみ、キャンバスを見ながら描き直すAI、お絵かきソフトの中で直接筆を動かす新しい試み、そしてまだ足りないものを紹介します。
+
+関連リンク：
+sketch-rnn（Google Research、2017年）：https://research.google/blog/teaching-machines-to-draw/
+Inverse Painting（SIGGRAPH Asia 2024）：https://inversepainting.github.io
+SketchAgent（CVPR 2025）：https://openaccess.thecvf.com/content/CVPR2025/html/Vinker_SketchAgent_Language-Driven_Sequential_Sketch_Generation_CVPR_2025_paper.html
+絵を描くロボットFRIDA（カーネギーメロン大学、2023年）：https://www.cs.cmu.edu/news/2023/frida-robot
+
+音楽：魔王魂
+
+同期テキスト：https://bespoke-radio.github.io/ja/episodes/2027-01-02-1431.html</description>
+   <pubDate>Sat, 02 Jan 2027 05:31:31 GMT</pubDate>
+   <guid isPermaLink="false">https://bespoke-radio.github.io/ja/2027-01-02-20270102T143131</guid>
+   <enclosure url="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1431.mp3" length="7043831" type="audio/mpeg"/>
+   <itunes:duration>00:14:39</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+   <itunes:image href="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1431-cover.png"/>
+   <podcast:transcript url="https://bespoke-radio.github.io/ja/episodes/2027-01-02-1431.vtt" type="text/vtt" language="ja"/>
+   <itunes:episode>1</itunes:episode>
+   <itunes:episodeType>full</itunes:episodeType>
+  </item>
+ </channel>
+</rss>

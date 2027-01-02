@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+ <channel>
+  <title>独听 · Audience of One</title>
+  <link>https://bespoke-radio.github.io/</link>
+  <atom:link href="https://bespoke-radio.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>一档只为一个听众定制的私人电台。</description>
+  <language>zh-cn</language>
+  <itunes:author>独听</itunes:author>
+  <itunes:image href="https://bespoke-radio.github.io/cover.png?v=68ced40f"/>
+  <image><url>https://bespoke-radio.github.io/cover.png?v=68ced40f</url><title>独听 · Audience of One</title><link>https://bespoke-radio.github.io/</link></image>
+  <lastBuildDate>Sat, 02 Jan 2027 15:17:47 GMT</lastBuildDate>
+  <itunes:category text="Technology"/>
+  <itunes:explicit>false</itunes:explicit>
+  <itunes:block>Yes</itunes:block>
+  <item>
+   <title>1/2 只有一部分人听得见的声音：店门口的高频音，到底是谁在用</title>
+   <description>走过商场门口，有人听到刺耳的“吱”声，有人什么都听不到。这一期分清驱鼠超声波和专门赶年轻人的 Mosquito，看它们在英国、欧洲、美国、韩国和日本怎么用、怎么吵、有没有用、会不会伤人，以及为什么听不听得到主要看年龄。
+
+相关链接：
+欧洲委员会议会建议禁止驱赶年轻人的声波装置（2010）：https://pace.coe.int/en/news/3000/pace-calls-for-ban-on-acoustic-youth-dispersal-devices
+比利时联邦卫生部：超声波消费产品：https://www.health.belgium.be/en/ultrasonic-consumer-products
+美国 FTC 警告超声波驱虫器厂商（2001）：https://www.ftc.gov/node/40600
+J-CAST：足立区公园设置 Mosquito（2009）：https://www.j-cast.com/2009/05/20041482.html
+国民生活センター：超声波驱虫器测试（2020）：https://www.kokusen.go.jp/news/data/n-20200716_4.html
+
+音楽：魔王魂
+
+同步文字稿：https://bespoke-radio.github.io/episodes/2027-01-02-0634.html</description>
+   <pubDate>Fri, 01 Jan 2027 21:34:31 GMT</pubDate>
+   <guid isPermaLink="false">https://bespoke-radio.github.io/2027-01-02-20270102T063431</guid>
+   <enclosure url="https://bespoke-radio.github.io/episodes/2027-01-02-0634.mp3" length="7526370" type="audio/mpeg"/>
+   <itunes:duration>00:15:40</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+   <itunes:image href="https://bespoke-radio.github.io/episodes/2027-01-02-0634-cover.png"/>
+   <podcast:transcript url="https://bespoke-radio.github.io/episodes/2027-01-02-0634.vtt" type="text/vtt" language="zh-cn"/>
+   <itunes:episode>5</itunes:episode>
+   <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+   <title>1/1 小泽一郎：拆了一辈子政党的人，八十四岁又建了一个</title>
+   <description>2026 年众院选落选，没能追平中曾根的战后最多当选纪录；12 月又有一个以他为中心的新“自由党”成立。这一期从这两件事讲起，回顾小泽一郎从田中角荣的弟子、自民党干事长，到 1993 年离党、一次次拆党建党的一生，以及日本政坛为什么总绕不开他。
+
+相关链接：
+共同社：小泽一郎落选后表示继续政治活动（熊本日日新闻）：https://kumanichi.com/articles/1997277
+Ichirō Ozawa（英文维基百科）：https://en.wikipedia.org/wiki/Ichiro_Ozawa
+
+音楽：魔王魂
+
+同步文字稿：https://bespoke-radio.github.io/episodes/2027-01-01-1507-1.html</description>
+   <pubDate>Fri, 01 Jan 2027 06:07:40 GMT</pubDate>
+   <guid isPermaLink="false">https://bespoke-radio.github.io/2027-01-01-20270101T150740</guid>
+   <enclosure url="https://bespoke-radio.github.io/episodes/2027-01-01-1507-1c.mp3" length="7778469" type="audio/mpeg"/>
+   <itunes:duration>00:16:11</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+   <itunes:image href="https://bespoke-radio.github.io/episodes/2027-01-01-1507-1-cover.png"/>
+   <podcast:transcript url="https://bespoke-radio.github.io/episodes/2027-01-01-1507-1.vtt" type="text/vtt" language="zh-cn"/>
+   <itunes:episode>3</itunes:episode>
+   <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+   <title>1/1 巴菲特最后的大动作：为什么偏偏买了谷歌</title>
+   <description>一辈子说自己看不懂科技股的巴菲特，晚年亲手发起了伯克希尔买谷歌。这一期聊他把 AI 投资比作铁路和电力公司的说法，谷歌自研芯片 TPU 的来历和成本优势，从芯片到用户的一整条链，以及他嘴上担心、手上加仓的反差。
+
+相关链接：
+Fortune：巴菲特谈伯克希尔投资谷歌（2026-07-16）：https://fortune.com/2026/07/16/warren-buffett-google-berkshire-ai-race/
+Google Cloud：TPU 的历史：https://cloud.google.com/transform/ai-specialized-chips-tpu-history-gen-ai/
+Google：第七代 TPU Ironwood：https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/ironwood-tpu-age-of-inference/
+
+音楽：魔王魂
+
+同步文字稿：https://bespoke-radio.github.io/episodes/2027-01-01-1507-2.html</description>
+   <pubDate>Fri, 01 Jan 2027 06:06:40 GMT</pubDate>
+   <guid isPermaLink="false">https://bespoke-radio.github.io/2027-01-01-20270101T150640</guid>
+   <enclosure url="https://bespoke-radio.github.io/episodes/2027-01-01-1507-2c.mp3" length="7641281" type="audio/mpeg"/>
+   <itunes:duration>00:15:54</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+   <itunes:image href="https://bespoke-radio.github.io/episodes/2027-01-01-1507-2-cover.png"/>
+   <podcast:transcript url="https://bespoke-radio.github.io/episodes/2027-01-01-1507-2.vtt" type="text/vtt" language="zh-cn"/>
+   <itunes:episode>4</itunes:episode>
+   <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+   <title>12/31 为什么多修一条路，反而更堵</title>
+   <description>为什么多修一条路，交通反而可能更堵，拆掉一条路反而变顺？这一期从首尔拆掉清溪川高架路讲起，拆开一九六八年布雷斯算出来的悖论，再聊弹簧、电路和篮球场里的同类现象、“路越修车越多”的规律，以及拥堵收费这些办法。
+
+相关链接：
+布雷斯悖论论文英译（Transportation Science，2005）：https://supernet.isenberg.umass.edu/articles/braesstranslation.html
+清溪川（首尔设施公团）：https://www.sisul.or.kr/global/main/en/sub/cheonggyecheon.jsp
+
+音楽：魔王魂
+
+同步文字稿：https://bespoke-radio.github.io/episodes/2026-12-31-2021.html</description>
+   <pubDate>Thu, 31 Dec 2026 11:21:01 GMT</pubDate>
+   <guid isPermaLink="false">https://bespoke-radio.github.io/2026-12-31-20261231T202101</guid>
+   <enclosure url="https://bespoke-radio.github.io/episodes/2026-12-31-2021-v3.mp3" length="7716069" type="audio/mpeg"/>
+   <itunes:duration>00:16:03</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+   <itunes:image href="https://bespoke-radio.github.io/episodes/2026-12-31-2021-cover.png"/>
+   <podcast:transcript url="https://bespoke-radio.github.io/episodes/2026-12-31-2021.vtt" type="text/vtt" language="zh-cn"/>
+   <itunes:episode>2</itunes:episode>
+   <itunes:episodeType>full</itunes:episodeType>
+  </item>
+  <item>
+   <title>12/31 像人一样画画的AI</title>
+   <description>AI 能不能像人一样，一笔一笔地画画？这一期从画师的作画顺序讲起，聊早年的“按数字填色”，扩散模型为什么是“倒着学画画”，会看、会改的多模态 AI，以及直接在绘画软件里下笔的新尝试，最后说说它们还差什么。
+
+相关链接：
+sketch-rnn（Google Research，2017）：https://research.google/blog/teaching-machines-to-draw/
+Inverse Painting（SIGGRAPH Asia 2024）：https://inversepainting.github.io
+SketchAgent（CVPR 2025）：https://openaccess.thecvf.com/content/CVPR2025/html/Vinker_SketchAgent_Language-Driven_Sequential_Sketch_Generation_CVPR_2025_paper.html
+FRIDA 绘画机器人（卡内基梅隆大学，2023）：https://www.cs.cmu.edu/news/2023/frida-robot
+
+音楽：魔王魂
+
+同步文字稿：https://bespoke-radio.github.io/episodes/2026-12-31-1625.html</description>
+   <pubDate>Thu, 31 Dec 2026 07:25:58 GMT</pubDate>
+   <guid isPermaLink="false">https://bespoke-radio.github.io/2026-12-31-20261231T162558</guid>
+   <enclosure url="https://bespoke-radio.github.io/episodes/2026-12-31-1625-v2.mp3" length="7445499" type="audio/mpeg"/>
+   <itunes:duration>00:15:29</itunes:duration>
+   <itunes:explicit>false</itunes:explicit>
+   <itunes:image href="https://bespoke-radio.github.io/episodes/2026-12-31-1625-cover.png"/>
+   <podcast:transcript url="https://bespoke-radio.github.io/episodes/2026-12-31-1625.vtt" type="text/vtt" language="zh-cn"/>
+   <itunes:episode>1</itunes:episode>
+   <itunes:episodeType>full</itunes:episodeType>
+  </item>
+ </channel>
+</rss>

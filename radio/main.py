@@ -144,7 +144,7 @@ def main() -> int:
                 json.dump({"cues": cues, "bounds": bounds}, f, ensure_ascii=False)
             res = music.mix(voice_path, cues, bounds, tracks, show.get("language", "zh-CN"), audio_path)
             if res:
-                cues, bounds = res
+                cues, bounds, _plan = res
                 mixed = True
                 print("[main] 已配乐")
             else:

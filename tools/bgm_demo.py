@@ -16,7 +16,11 @@ def get(u):
 def mp3_links(page):
     """从曲目页面上读出 mp3 下载链接（不自己拼地址）。"""
     h = get(page).decode("utf-8", "replace")
-    links = sorted(set(re.findall(r'https://maou\.audio/dl/[^"\'<> ]+\.mp3', h)))
+    links = sorted(set("https://maou.audio" + m if m.startswith("/") else m
+                       for m in re.findall(r'(?:https://maou\.audio)?/dl/[^"\'<> ]+?\.mp3', h)))
+    if not links:
+        i = h.find(".mp3")
+        print("NOLINK", page, len(h), h[max(0, i - 300):i + 100] if i >= 0 else h[:500])
     normal = [u for u in links if "/maou_bgm_" in u]
     loop = [u for u in links if "/maou_loop_" in u]
     return (normal[0] if normal else None), (loop[0] if loop else None)

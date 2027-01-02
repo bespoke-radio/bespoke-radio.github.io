@@ -79,6 +79,42 @@ def lufs(path, start=0.0, dur=None):
         return -22.0
 
 
+def silences(path, db=-40, d=0.15):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af", f"silencedetect=n={db}dB:d={d}", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    out, st = [], None
+    for ln in r.stderr.splitlines():
+        if "silence_start:" in ln:
+            st = float(ln.split("silence_start:")[1].split()[0])
+        elif "silence_end:" in ln and st is not None:
+            out.append((max(0.0, st), float(ln.split("silence_end:")[1].split()[0])))
+            st = None
+    return out
+
+
+def speech_end_after(sil, t):
+    """字幕时间只是估计；找 t 附近真正没声音的地方，返回「话真正说完」的时间。"""
+    c = [a for a, b in sil if b > t - 0.6 and a < t + 1.5 and b - a >= 0.15]
+    return min(c, key=lambda a: abs(a - t)) if c else t
+
+
+def speech_start_before(sil, t):
+    """t 附近那段停顿结束、开始说话的时间（优先取覆盖 t 的那段停顿）。"""
+    touch = [b for a, b in sil if a <= t + 0.3 and b >= t - 0.3]
+    if touch:
+        return min(touch, key=lambda b: abs(b - t))
+    c = [b for a, b in sil if t - 1.5 < b < t + 0.6]
+    return min(c, key=lambda b: abs(b - t)) if c else t
+
+
+def track_end(path):
+    """曲子真正结束（余音消失）的时间。"""
+    sil = silences(path, db=-55, d=0.3)
+    dur = duration(path)
+    tail = [a for a, b in sil if b >= dur - 0.05]
+    return tail[0] if tail else dur
+
+
 def full_end(path, step=0.5):
     """曲子「最后还在正常音量」的时间点：之后就是曲子自己的收尾或淡出。"""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af",
@@ -106,31 +142,38 @@ def make(opening, button, ending, voice, vtt, dst, body_bed=None, bed_db=-16, bo
     bed, body = g(bed_db), g(body_db)
     cs = cues(vtt)
     ends = [e for a, e in cs]
+    sil = silences(voice)
+    dur = duration(voice)
     chs = chapter_starts(voice)
     first_ch = next((c for c in chs if c > 5), open_max)
-    a_len = (first_ch - 0.3) if first_ch <= open_max + 2 else max(e for e in ends if e <= open_max)
-    b_start = first_ch if first_ch > a_len else next(a for a, e in cs if a >= a_len + 5)
-    b_end = min((e for e in ends if e >= b_start + b_target), default=b_start + b_target)  # 在句子结尾切
-    b_len = b_end - b_start + 0.25
-    dur = duration(voice)
-    c_start = min((a for a, e in cs if a >= dur - c_target), default=dur - c_target)
+    # 开场独白：到第一章前「话真正说完」的地方
+    a_guess = (first_ch - 0.3) if first_ch <= open_max + 2 else max(e for e in ends if e <= open_max)
+    a_speech = speech_end_after(sil, a_guess)
+    a_len = a_speech + 0.45                     # 留一点呼吸再让音乐起来
+    b_start = speech_start_before(sil, first_ch if first_ch > a_len else next(a for a, e in cs if a >= a_len + 5)) - 0.1
+    b_guess = min((e for e in ends if e >= b_start + b_target), default=b_start + b_target)
+    b_speech = speech_end_after(sil, b_guess)
+    b_start = max(b_start, a_speech + 0.3)
+    b_len = b_speech - b_start + 0.45
+    c_guess = min((a for a, e in cs if a >= dur - c_target), default=dur - c_target)
+    c_start = speech_start_before(sil, c_guess) - 0.1
+    last_speech = max([a for a, e in sil if e >= dur - 0.05] or [dur])  # 最后一句话真正结束
     c_len = dur - c_start
     intro, swell, btn, pre = 4.0, 3.0, 3.5, 6.0
     a_at = intro
     b_at = a_at + a_len + swell
     btn_at = b_at + b_len + 0.2
     c_at = btn_at + btn
-    v_end = c_at + c_len
-    e_in = v_end - pre           # 片尾曲在最后 6 秒的人声下面淡入
-    up0, up1 = v_end + 1.0, v_end + 3.0   # 人声停 1 秒后，用 2 秒升到正常音量
-    # 片尾：最后 6 秒人声下面轻轻进来 → 人声停 0.8 秒后用 2 秒升到正常音量 → 再放 7 秒左右 → 接曲子自己的收尾（最多 5 秒淡出）
-    up0, up1 = v_end + 0.2, v_end + 1.8
+    v_end = c_at + (last_speech - c_start)      # 节目里最后一个字说完的时刻
+    e_in = v_end - pre
+    # 片尾：最后 6 秒人声下面轻轻进来 → 最后一个字说完后 0.4 秒开始、用 1.6 秒升到正常音量 → 再放约 7 秒 → 放到曲子自己的结尾
+    up0, up1 = v_end + 0.4, v_end + 2.0
     e_dur = duration(ending)
     fe = full_end(ending)
-    hold = up1 + 7.0  # 人声停后大约 8 秒正常音量的片尾曲
+    hold = up1 + 7.0
     e_from = max(0.0, fe - (hold - e_in))
-    e_stop = min(e_dur, fe + 5.0)
-    total = e_in + (e_stop - e_from)
+    e_stop = track_end(ending)
+    total = e_in + (e_stop - e_from) + 0.3
     fe_at = e_in + (fe - e_from)
     # 音量以人声为准：单独放的音乐比人声低 3dB 左右，换段短过渡再低一点；每段实际用到的部分分别测响度
     v_l = lufs(voice, 0, 180)
@@ -139,16 +182,16 @@ def make(opening, button, ending, voice, vtt, dst, body_bed=None, bed_db=-16, bo
     g_b = gain(lufs(button, 0, btn), v_l - 5)
     g_e = gain(lufs(ending, e_from + (hold - e_in) - 7.0, 7.0), v_l - 3)
     o_env = ramp([(0, 0), (0.8, 1), (a_at - 0.6, 1), (a_at + 0.6, bed), (a_at + a_len, bed),
-                  (a_at + a_len + 1.0, 0.85), (a_at + a_len + 1.6, 0.85), (b_at + 0.4, 0)])
+                  (a_at + a_len + 1.0, 0.85), (a_at + a_len + 1.8, 0.85), (b_at - 0.1, 0)])
     b_env = ramp([(0, 0), (0.8, 0.7), (btn - 1.6, 0.7), (btn, 0)])
-    e_env = ramp([(0, 0), (2.5, bed), (up0 - e_in, bed), (up1 - e_in, 1), (fe_at - e_in, 1), (total - e_in, 0)])
+    e_env = ramp([(0, 0), (2.5, bed), (up0 - e_in, bed), (up1 - e_in, 1)])
     parts = [f"[0:a]atrim=0:{b_at + 0.5},asetpts=PTS-STARTPTS,volume={g_o},volume='{o_env}':eval=frame[o]",
              f"[1:a]atrim=0:{btn},asetpts=PTS-STARTPTS,volume={g_b},volume='{b_env}':eval=frame,adelay={int(btn_at*1000)}[bt]",
              f"[2:a]atrim={e_from}:{e_stop},asetpts=PTS-STARTPTS,volume={g_e},volume='{e_env}':eval=frame,adelay={int(e_in*1000)}[e]",
              f"[3:a]aresample=44100,aformat=channel_layouts=mono,asplit=3[v0][v1][v2]",
-             f"[v0]atrim=0:{a_len},asetpts=PTS-STARTPTS,afade=t=out:st={a_len-0.25}:d=0.25,adelay={int(a_at*1000)}[va]",
-             f"[v1]atrim={b_start}:{b_start+b_len},asetpts=PTS-STARTPTS,afade=t=out:st={b_len-0.25}:d=0.25,adelay={int(b_at*1000)}[vb]",
-             f"[v2]atrim={c_start}:{dur},asetpts=PTS-STARTPTS,afade=t=in:d=0.15,adelay={int(c_at*1000)}[vc]"]
+             f"[v0]atrim=0:{a_len},asetpts=PTS-STARTPTS,afade=t=out:st={a_len-0.2}:d=0.2,adelay={int(a_at*1000)}[va]",
+             f"[v1]atrim={b_start}:{b_start+b_len},asetpts=PTS-STARTPTS,afade=t=out:st={b_len-0.2}:d=0.2,adelay={int(b_at*1000)}[vb]",
+             f"[v2]atrim={c_start}:{dur},asetpts=PTS-STARTPTS,afade=t=in:d=0.08,adelay={int(c_at*1000)}[vc]"]
     inputs = ["-i", opening, "-i", button, "-i", ending, "-i", voice]
     mix = "[o][bt][e][va][vb][vc]"
     n = 6
@@ -161,7 +204,7 @@ def make(opening, button, ending, voice, vtt, dst, body_bed=None, bed_db=-16, bo
         parts.append(f"[4:a]atrim=0:{total},asetpts=PTS-STARTPTS,volume={g_d},volume='{d_env}':eval=frame[bd]")
         mix += "[bd]"
         n = 7
-    parts.append(f"{mix}amix=inputs={n}:duration=longest:normalize=0,atrim=0:{total},alimiter=limit=0.89:level=false,afade=t=out:st={total-0.5}:d=0.5[out]")
+    parts.append(f"{mix}amix=inputs={n}:duration=longest:normalize=0,atrim=0:{total},alimiter=limit=0.89:level=false[out]")
     ff(*inputs, "-filter_complex", ";".join(parts), "-map", "[out]", "-b:a", "96k", dst)
 
 
@@ -205,9 +248,7 @@ def main():
     demos = []
     for lang, (desc, op, url) in (("zh", zh), ("ja", ja)):
         name = "中文" if lang == "zh" else "日文"
-        demos.append((f"demo-{lang}-a.mp3", f"{name} A 版：正文垫很轻的 BGM", desc + "；正文垫「さわやかな夏の風」ループ版，比人声低约 20dB",
-                      op, nf["26l"], nf["13n"], url, nf["01l"]))
-        demos.append((f"demo-{lang}-b.mp3", f"{name} B 版：正文不垫 BGM", desc, op, nf["26l"], nf["13n"], url, None))
+        demos.append((f"v5-{lang}.mp3", f"{name}", desc, op, nf["26l"], nf["13n"], url, None))
     rows = ""
     voices = {}
     for name, label, desc, o, b, e, vurl, bd in demos:
@@ -228,7 +269,7 @@ def main():
 <style>body{{font-family:sans-serif;max-width:680px;margin:2em auto;padding:0 1em;line-height:1.6}}
 .v{{margin:1.2em 0}}.v span{{color:#666;font-size:.9em}}audio{{width:100%;margin-top:.3em}}</style>
 <h1>背景音乐混音样例</h1>
-<p>片头音乐先单独放 4 秒；开场独白时音乐不停，压低垫在下面；独白说完音乐升起来收个尾，再进入正文（A 版正文垫很轻的 BGM，B 版不垫）；换段时放 3 秒左右的短过渡；最后几句话下面片尾音乐慢慢进来，说完后马上升到正常音量（比人声略低），再放七八秒，放到曲子自然结束。所有切点都放在句子结尾。样例把开场、正文开头、换段和结尾拼在一起，所以中间有跳跃。</p>
+<p>片头音乐先单独放 4 秒；开场独白时音乐不停，压低垫在下面；独白说完音乐升起来收个尾，再进入正文（正文不垫音乐）；换段时放 3 秒左右的短过渡；最后几句话下面片尾音乐慢慢进来，说完后马上升到正常音量（比人声略低），再放七八秒，放到曲子自然结束。所有切点都按人声里真正的停顿来切。样例把开场、正文开头、换段和结尾拼在一起，所以中间有跳跃。</p>
 {rows}
 <p>音楽：魔王魂</p>
 <p style="font-size:.9em;color:#666">用到的曲子（官网）：</p><ul style="font-size:.9em">{links_html}</ul>

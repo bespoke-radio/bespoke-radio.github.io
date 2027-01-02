@@ -69,6 +69,16 @@ def ramp(points):
     return f"if(lt(t,{points[0][0]}),{points[0][1]},{expr})"
 
 
+def lufs(path, start=0.0, dur=None):
+    args = ["ffmpeg", "-hide_banner", "-ss", str(start)] + (["-t", str(dur)] if dur else []) + ["-i", path, "-af", "ebur128", "-f", "null", "-"]
+    r = subprocess.run(args, capture_output=True, text=True)
+    vals = [ln.split("I:")[1].split("LUFS")[0] for ln in r.stderr.splitlines() if ln.strip().startswith("I:")]
+    try:
+        return float(vals[-1])
+    except (IndexError, ValueError):
+        return -22.0
+
+
 def full_end(path, step=0.5):
     """曲子「最后还在正常音量」的时间点：之后就是曲子自己的收尾或淡出。"""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-af",
@@ -114,21 +124,27 @@ def make(opening, button, ending, voice, vtt, dst, body_bed=None, bed_db=-16, bo
     e_in = v_end - pre           # 片尾曲在最后 6 秒的人声下面淡入
     up0, up1 = v_end + 1.0, v_end + 3.0   # 人声停 1 秒后，用 2 秒升到正常音量
     # 片尾：最后 6 秒人声下面轻轻进来 → 人声停 0.8 秒后用 2 秒升到正常音量 → 再放 7 秒左右 → 接曲子自己的收尾（最多 5 秒淡出）
-    up0, up1 = v_end + 0.8, v_end + 2.8
+    up0, up1 = v_end + 0.2, v_end + 1.8
     e_dur = duration(ending)
     fe = full_end(ending)
-    hold = up1 + 7.0
+    hold = up1 + 7.0  # 人声停后大约 8 秒正常音量的片尾曲
     e_from = max(0.0, fe - (hold - e_in))
     e_stop = min(e_dur, fe + 5.0)
     total = e_in + (e_stop - e_from)
     fe_at = e_in + (fe - e_from)
+    # 音量以人声为准：单独放的音乐比人声低 3dB 左右，换段短过渡再低一点；每段实际用到的部分分别测响度
+    v_l = lufs(voice, 0, 180)
+    gain = lambda have, want: round(10 ** (max(-12.0, min(12.0, want - have)) / 20), 4)
+    g_o = gain(lufs(opening, 0, intro), v_l - 3)
+    g_b = gain(lufs(button, 0, btn), v_l - 5)
+    g_e = gain(lufs(ending, e_from + (hold - e_in) - 7.0, 7.0), v_l - 3)
     o_env = ramp([(0, 0), (0.8, 1), (a_at - 0.6, 1), (a_at + 0.6, bed), (a_at + a_len, bed),
                   (a_at + a_len + 1.0, 0.85), (a_at + a_len + 1.6, 0.85), (b_at + 0.4, 0)])
     b_env = ramp([(0, 0), (0.8, 0.7), (btn - 1.6, 0.7), (btn, 0)])
     e_env = ramp([(0, 0), (2.5, bed), (up0 - e_in, bed), (up1 - e_in, 1), (fe_at - e_in, 1), (total - e_in, 0)])
-    parts = [f"[0:a]atrim=0:{b_at + 0.5},asetpts=PTS-STARTPTS,volume='{o_env}':eval=frame[o]",
-             f"[1:a]atrim=0:{btn},asetpts=PTS-STARTPTS,volume='{b_env}':eval=frame,adelay={int(btn_at*1000)}[bt]",
-             f"[2:a]atrim={e_from}:{e_stop},asetpts=PTS-STARTPTS,volume='{e_env}':eval=frame,adelay={int(e_in*1000)}[e]",
+    parts = [f"[0:a]atrim=0:{b_at + 0.5},asetpts=PTS-STARTPTS,volume={g_o},volume='{o_env}':eval=frame[o]",
+             f"[1:a]atrim=0:{btn},asetpts=PTS-STARTPTS,volume={g_b},volume='{b_env}':eval=frame,adelay={int(btn_at*1000)}[bt]",
+             f"[2:a]atrim={e_from}:{e_stop},asetpts=PTS-STARTPTS,volume={g_e},volume='{e_env}':eval=frame,adelay={int(e_in*1000)}[e]",
              f"[3:a]aresample=44100,aformat=channel_layouts=mono,asplit=3[v0][v1][v2]",
              f"[v0]atrim=0:{a_len},asetpts=PTS-STARTPTS,afade=t=out:st={a_len-0.25}:d=0.25,adelay={int(a_at*1000)}[va]",
              f"[v1]atrim={b_start}:{b_start+b_len},asetpts=PTS-STARTPTS,afade=t=out:st={b_len-0.25}:d=0.25,adelay={int(b_at*1000)}[vb]",
@@ -137,13 +153,15 @@ def make(opening, button, ending, voice, vtt, dst, body_bed=None, bed_db=-16, bo
     mix = "[o][bt][e][va][vb][vc]"
     n = 6
     if body_bed:
+        g_d = gain(lufs(body_bed, 0, 30), v_l - 21)  # 正文垫乐：比人声低约 21dB
+        body = 1
         d_env = ramp([(0, 0), (b_at - 0.5, 0), (b_at + 2.0, body), (btn_at - 0.6, body), (btn_at + 0.2, 0),
                       (c_at - 0.3, 0), (c_at + 2.0, body), (e_in, body), (e_in + 3.0, 0)])
         inputs = ["-i", opening, "-i", button, "-i", ending, "-i", voice, "-stream_loop", "-1", "-i", body_bed]
-        parts.append(f"[4:a]atrim=0:{total},asetpts=PTS-STARTPTS,volume='{d_env}':eval=frame[bd]")
+        parts.append(f"[4:a]atrim=0:{total},asetpts=PTS-STARTPTS,volume={g_d},volume='{d_env}':eval=frame[bd]")
         mix += "[bd]"
         n = 7
-    parts.append(f"{mix}amix=inputs={n}:duration=longest:normalize=0,atrim=0:{total},afade=t=out:st={total-0.5}:d=0.5[out]")
+    parts.append(f"{mix}amix=inputs={n}:duration=longest:normalize=0,atrim=0:{total},alimiter=limit=0.89:level=false,afade=t=out:st={total-0.5}:d=0.5[out]")
     ff(*inputs, "-filter_complex", ";".join(parts), "-map", "[out]", "-b:a", "96k", dst)
 
 
@@ -210,7 +228,7 @@ def main():
 <style>body{{font-family:sans-serif;max-width:680px;margin:2em auto;padding:0 1em;line-height:1.6}}
 .v{{margin:1.2em 0}}.v span{{color:#666;font-size:.9em}}audio{{width:100%;margin-top:.3em}}</style>
 <h1>背景音乐混音样例</h1>
-<p>片头音乐先单独放 4 秒；开场独白时音乐不停，压低垫在下面；独白说完音乐升起来收个尾，再进入正文（A 版正文垫很轻的 BGM，B 版不垫）；换段时放 3 秒左右的短过渡；最后几句话下面片尾音乐慢慢进来，说完后停 1 秒再升到正常音量，放到曲子自然结束。所有切点都放在句子结尾。样例把开场、正文开头、换段和结尾拼在一起，所以中间有跳跃。</p>
+<p>片头音乐先单独放 4 秒；开场独白时音乐不停，压低垫在下面；独白说完音乐升起来收个尾，再进入正文（A 版正文垫很轻的 BGM，B 版不垫）；换段时放 3 秒左右的短过渡；最后几句话下面片尾音乐慢慢进来，说完后马上升到正常音量（比人声略低），再放七八秒，放到曲子自然结束。所有切点都放在句子结尾。样例把开场、正文开头、换段和结尾拼在一起，所以中间有跳跃。</p>
 {rows}
 <p>音楽：魔王魂</p>
 <p style="font-size:.9em;color:#666">用到的曲子（官网）：</p><ul style="font-size:.9em">{links_html}</ul>

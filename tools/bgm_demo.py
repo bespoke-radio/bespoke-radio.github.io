@@ -3,7 +3,7 @@
 原曲只在运行时下载、用完即删，不放进仓库，页面上只放混好的样例（魔王魂规约禁止再分发原曲）。
 魔王魂每天最多下载 5 首，所以这里正好下载 5 个文件。
 """
-import html, os, re, subprocess, sys, urllib.request
+import html, json, os, re, subprocess, sys, urllib.request
 
 UA = {"User-Agent": "radio/1.0"}
 OUT, SITE = sys.argv[1], sys.argv[2].rstrip("/")
@@ -33,23 +33,42 @@ def ff(*a):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *a], check=True)
 
 
-def make(opening, bed, ending, voice, dst, voice_sec=45, lead=6.0, xf=1.5, end_len=12, bedvol=0.28):
-    o_len = lead + 1.0
-    b_len = lead + voice_sec - (o_len - xf) + xf  # 让结尾曲正好在说话结束时进来
-    end_t = lead + voice_sec
-    total = o_len + b_len - xf + end_len - xf
-    vol = (f"if(lt(t,{lead-1.5}),1,if(lt(t,{lead}),1-(1-{bedvol})*(t-{lead-1.5})/1.5,"
-           f"if(lt(t,{end_t}),{bedvol},min(1,{bedvol}+(1-{bedvol})*(t-{end_t})/1.5))))")
-    fc = (f"[0:a]atrim=0:{o_len},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono[o];"
-          f"[1:a]atrim=0:{b_len},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono[b];"
-          f"[2:a]atrim=0:{end_len},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono[e];"
-          f"[o][b]acrossfade=d={xf}[ob];[ob][e]acrossfade=d={xf},volume='{vol}':eval=frame[m];"
-          f"[3:a]atrim=0:{voice_sec},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,"
-          f"adelay={int(lead*1000)},apad=whole_dur={total},asplit=2[v1][v2];"
-          f"[m][v1]sidechaincompress=threshold=0.03:ratio=6:attack=80:release=700[md];"
-          f"[md][v2]amix=inputs=2:duration=first:normalize=0,afade=t=out:st={total-4}:d=4[out]")
-    ff("-i", opening, "-stream_loop", "-1", "-i", bed, "-i", ending, "-i", voice,
-       "-filter_complex", fc, "-map", "[out]", "-t", str(total), "-b:a", "96k", dst)
+def chapter_starts(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_chapters", "-of", "json", path], capture_output=True, text=True)
+    return sorted(float(c["start_time"]) for c in json.loads(r.stdout or "{}").get("chapters", []))
+
+
+def duration(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                       capture_output=True, text=True)
+    return float(r.stdout.strip())
+
+
+def make(opening, bridge, ending, voice, dst, music=0.2, bridge_vol=0.16, a_len=22, b_len=20, c_len=14):
+    """正文不垫音乐：开场音乐淡出 → 第一段人声 → 换段处短暂的音乐过渡 → 第二段人声 → 结尾人声 → 结尾音乐淡入再淡出。"""
+    chs = chapter_starts(voice)
+    b_start = next((c for c in chs if c > a_len + 5), 60.0)  # 下一章的开头
+    c_start = duration(voice) - c_len
+    lead, pause, gap = 5.0, 4.0, 1.0
+    a_at = lead
+    br_at = a_at + a_len - 1.0           # 过渡音乐在第一段最后 1 秒悄悄进来
+    b_at = a_at + a_len + pause
+    c_at = b_at + b_len + gap
+    e_at = c_at + c_len - 3.0            # 结尾音乐在最后一句话的尾巴下淡入
+    total = e_at + 13.0
+    env_o = f"volume='{music}*if(lt(t,4.5),min(1,t/1.5),max(0,1-(t-4.5)/5))':eval=frame"
+    env_b = (f"volume='{bridge_vol}*if(lt(t,2.5),t/2.5,if(lt(t,{pause+1-0.5}),1,max(0,1-(t-{pause+0.5})/4)))':eval=frame")
+    env_e = f"volume='{music}*if(lt(t,3),t/3,if(lt(t,9),1,max(0,1-(t-9)/4)))':eval=frame"
+    fc = (f"[0:a]atrim=0:11,asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,{env_o}[o];"
+          f"[1:a]atrim=0:{pause+6},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,{env_b},adelay={int(br_at*1000)}[br];"
+          f"[2:a]atrim=0:13,asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,{env_e},adelay={int(e_at*1000)}[e];"
+          f"[3:a]asplit=3[v0][v1][v2];"
+          f"[v0]atrim=0:{a_len},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,afade=t=out:st={a_len-0.4}:d=0.4,adelay={int(a_at*1000)}[va];"
+          f"[v1]atrim={b_start}:{b_start+b_len},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,afade=t=out:st={b_len-0.4}:d=0.4,adelay={int(b_at*1000)}[vb];"
+          f"[v2]atrim={c_start}:{c_start+c_len},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,afade=t=in:d=0.3,adelay={int(c_at*1000)}[vc];"
+          f"[o][br][e][va][vb][vc]amix=inputs=6:duration=longest:normalize=0,atrim=0:{total}[out]")
+    ff("-i", opening, "-stream_loop", "-1", "-i", bridge, "-i", ending, "-i", voice,
+       "-filter_complex", fc, "-map", "[out]", "-b:a", "96k", dst)
 
 
 def main():
@@ -70,18 +89,23 @@ def main():
         d = get(need["01n"], ref["01n"])
         print("PROBE", len(d), d[:300])
         sys.exit(0)
+    cache = os.environ.get("BGM_CACHE", tmp)
+    os.makedirs(cache, exist_ok=True)
     files = {}
     for k, u in need.items():
-        files[k] = os.path.join(tmp, k + ".mp3")
+        files[k] = os.path.join(cache, k + ".mp3")
+        if os.path.exists(files[k]) and os.path.getsize(files[k]) > 10000:
+            print("用缓存", k)
+            continue
         d = get(u, ref[k])
         if not (d[:3] == b"ID3" or d[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2")):
             sys.exit(f"{k} 下载到的不是 mp3：{d[:120]!r}")
         with open(files[k], "wb") as f:
             f.write(d)
     demos = [
-        ("demo-zh.mp3", "中文：高频音那期的开头", "开场「さわやかな夏の風」→ 垫底「海辺のラジオ」ループ版 → 结尾「アコースティック13」",
+        ("demo-zh.mp3", "中文：高频音那期的开头", "开场「さわやかな夏の風」→ 换段过渡「海辺のラジオ」ループ版 → 结尾「アコースティック13」",
          files["01n"], files["26l"], files["13n"], f"{SITE}/episodes/2027-01-02-0634.mp3"),
-        ("demo-ja.mp3", "日文：画画那期的开头", "开场「さわやかな夏の風（アレンジVer.）」→ 垫底「さわやかな夏の風」ループ版 → 结尾「アコースティック13」",
+        ("demo-ja.mp3", "日文：画画那期的开头", "开场「さわやかな夏の風（アレンジVer.）」→ 换段过渡「さわやかな夏の風」ループ版 → 结尾「アコースティック13」",
          files["01bn"], files["01l"], files["13n"], f"{SITE}/ja/episodes/2027-01-02-1431.mp3"),
     ]
     rows = ""
@@ -100,7 +124,7 @@ def main():
 <style>body{{font-family:sans-serif;max-width:680px;margin:2em auto;padding:0 1em;line-height:1.6}}
 .v{{margin:1.2em 0}}.v span{{color:#666;font-size:.9em}}audio{{width:100%;margin-top:.3em}}</style>
 <h1>背景音乐混音样例</h1>
-<p>开场先放通常版约 5 秒，开始说话后换成ループ版垫在下面并自动压低，说完后换成另一首的通常版，音量升回来再淡出。</p>
+<p>正文不垫音乐。开场音乐在开口后几秒内慢慢淡出；换段时有几秒的过渡音乐；最后一句话的尾巴下，结尾音乐慢慢进来再淡出。样例为了一分钟内听全，把开头、第二段开头和结尾三处拼在了一起。</p>
 {rows}
 <p>音楽：魔王魂</p>
 <p style="font-size:.9em;color:#666">用到的曲子（官网）：</p><ul style="font-size:.9em">{links_html}</ul>

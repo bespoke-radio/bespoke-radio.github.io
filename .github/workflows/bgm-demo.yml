@@ -30,9 +30,15 @@ jobs:
           git clone --depth 1 --branch gh-pages \
             "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site
           rm -rf site/.git site/samples/bgm2
+      - name: 取回缓存的曲子（私有缓存，不公开）
+        uses: actions/cache@v4
+        with:
+          path: bgmcache
+          key: maou-demo-v1
       - name: 生成试听
         env:
           PROBE: ${{ github.event.inputs.probe == 'true' && '1' || '' }}
+          BGM_CACHE: bgmcache
         run: python3 tools/bgm_demo.py site/samples/bgm2 "https://${GITHUB_REPOSITORY_OWNER,,}.github.io"
       - name: 发布
         env:

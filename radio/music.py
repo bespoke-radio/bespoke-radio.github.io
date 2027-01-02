@@ -272,7 +272,7 @@ def _mix(voice, cues, bounds, tracks, lang, dst, bed_db):
             ref["outro"] = [round(up1 + 0.5, 2), round(up1 + 4.5, 2), round(lufs(tmp, up1 + 0.5, 4.0), 1)]
         elif btn_at:
             ref["button"] = [round(btn_at[0] + 0.9, 2), round(btn_at[0] + 1.9, 2), round(lufs(tmp, btn_at[0] + 0.9, 1.0), 1)]
-        inside = lambda t: any(a <= t <= b for a, b in windows[key])
+        inside = lambda t: any(a - 0.3 <= t <= b + 0.3 for a, b in windows[key])  # 0.25 秒一格，边上留一格的余量
         loud_out = [i * 0.25 for i, v in enumerate(lv) if v > -70 and not inside(i * 0.25 + 0.125)]
         if loud_out:
             problems.append(f"{name}音乐在不该响的地方出现（第 {loud_out[0]:.1f} 秒等 {len(loud_out)} 处）")
@@ -284,7 +284,7 @@ def _mix(voice, cues, bounds, tracks, lang, dst, bed_db):
     render(tmp, keep=("o", "b", "e"), fmt="wav")
     lv = _levels(tmp, 0.25)
     allw = [w for ws in windows.values() for w in ws]
-    body_loud = [i * 0.25 for i, v in enumerate(lv) if v > -70 and not any(a <= i * 0.25 + 0.125 <= b for a, b in allw)]
+    body_loud = [i * 0.25 for i, v in enumerate(lv) if v > -70 and not any(a - 0.3 <= i * 0.25 + 0.125 <= b + 0.3 for a, b in allw)]
     if body_loud:
         problems.append(f"正文里有音乐（第 {body_loud[0]:.1f} 秒等 {len(body_loud)} 处）")
     # 同一时刻只能有一种音乐

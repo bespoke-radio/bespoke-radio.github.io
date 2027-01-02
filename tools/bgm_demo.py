@@ -44,31 +44,63 @@ def duration(path):
     return float(r.stdout.strip())
 
 
-def make(opening, bridge, ending, voice, dst, music=0.2, bridge_vol=0.16, a_len=22, b_len=20, c_len=14):
-    """正文不垫音乐：开场音乐淡出 → 第一段人声 → 换段处短暂的音乐过渡 → 第二段人声 → 结尾人声 → 结尾音乐淡入再淡出。"""
+def cues(vtt_text):
+    out = []
+    for b in vtt_text.split("\n\n"):
+        for ln in b.splitlines():
+            if "-->" in ln:
+                a, _, c = ln.partition("-->")
+                f = lambda x: sum(float(p) * m for p, m in zip(x.strip().split(":"), (3600, 60, 1)))
+                out.append((f(a), f(c)))
+    return out
+
+
+def norm(src, dst, lufs=-22):
+    """先把每首曲子的响度统一（按 EBU R128 测），这样下面的音量才有意义。"""
+    ff("-i", src, "-af", f"loudnorm=I={lufs}:TP=-2:LRA=11", "-ar", "44100", "-ac", "1", dst)
+
+
+def make(opening, button, ending, voice, vtt, dst, bed_db=-16, open_max=40.0, b_len=12.0, c_len=15.0):
+    """电台常见做法：
+    片头音乐单独放 4 秒 → 开场独白时音乐压低垫在下面（约 -16dB）→ 独白说完音乐升起收个尾再淡出，进入正文（正文不垫音乐）
+    → 换段时放 3 秒左右的短过渡 → 结尾音乐从最后一句话下面进来，人声停了升到正常音量，放到曲子自然结束。
+    """
+    bed = 10 ** (bed_db / 20)
+    cs = cues(vtt)
     chs = chapter_starts(voice)
-    b_start = next((c for c in chs if c > a_len + 5), 60.0)  # 下一章的开头
-    c_start = duration(voice) - c_len
-    lead, pause, gap = 5.0, 4.0, 1.0
-    a_at = lead
-    br_at = a_at + a_len - 1.0           # 过渡音乐在第一段最后 1 秒悄悄进来
-    b_at = a_at + a_len + pause
-    c_at = b_at + b_len + gap
-    e_at = c_at + c_len - 3.0            # 结尾音乐在最后一句话的尾巴下淡入
-    total = e_at + 13.0
-    env_o = f"volume='{music}*if(lt(t,4.5),min(1,t/1.5),max(0,1-(t-4.5)/5))':eval=frame"
-    env_b = (f"volume='{bridge_vol}*if(lt(t,2.5),t/2.5,if(lt(t,{pause+1-0.5}),1,max(0,1-(t-{pause+0.5})/4)))':eval=frame")
-    env_e = f"volume='{music}*if(lt(t,3),t/3,if(lt(t,9),1,max(0,1-(t-9)/4)))':eval=frame"
-    fc = (f"[0:a]atrim=0:11,asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,{env_o}[o];"
-          f"[1:a]atrim=0:{pause+6},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,{env_b},adelay={int(br_at*1000)}[br];"
-          f"[2:a]atrim=0:13,asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,{env_e},adelay={int(e_at*1000)}[e];"
-          f"[3:a]asplit=3[v0][v1][v2];"
-          f"[v0]atrim=0:{a_len},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,afade=t=out:st={a_len-0.4}:d=0.4,adelay={int(a_at*1000)}[va];"
-          f"[v1]atrim={b_start}:{b_start+b_len},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,afade=t=out:st={b_len-0.4}:d=0.4,adelay={int(b_at*1000)}[vb];"
-          f"[v2]atrim={c_start}:{c_start+c_len},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,afade=t=in:d=0.3,adelay={int(c_at*1000)}[vc];"
-          f"[o][br][e][va][vb][vc]amix=inputs=6:duration=longest:normalize=0,atrim=0:{total}[out]")
-    ff("-i", opening, "-stream_loop", "-1", "-i", bridge, "-i", ending, "-i", voice,
-       "-filter_complex", fc, "-map", "[out]", "-b:a", "96k", dst)
+    first_ch = next((c for c in chs if c > 5), open_max)
+    # 开场独白：到第一章为止；太长就在 open_max 前最后一句话结束处截断
+    a_len = first_ch - 0.3 if first_ch <= open_max + 2 else max(e for a, e in cs if e <= open_max)
+    b_start = first_ch if first_ch > a_len else next(a for a, e in cs if a >= a_len + 5)
+    dur = duration(voice)
+    c_start = min((a for a, e in cs if a >= dur - c_len), default=dur - c_len)
+    c_len = dur - c_start
+    intro, swell, btn = 4.0, 3.0, 3.5
+    a_at = intro
+    b_at = a_at + a_len + swell
+    btn_at = b_at + b_len + 0.3
+    c_at = btn_at + btn
+    v_end = c_at + c_len
+    tail = 9.0
+    # 结尾曲：取它最后一段，让曲子的自然结尾正好落在节目最后
+    e_dur = duration(ending)
+    e_take = 4.0 + tail
+    e_from = max(0.0, e_dur - e_take)
+    total = v_end + tail
+    o_env = (f"volume='if(lt(t,{a_at}),1,if(lt(t,{a_at+0.8}),1-(1-{bed})*(t-{a_at})/0.8,"
+             f"if(lt(t,{a_at+a_len}),{bed},if(lt(t,{a_at+a_len+0.8}),{bed}+(1-{bed})*(t-{a_at+a_len})/0.8,"
+             f"max(0,1-(t-{a_at+a_len+0.8})/{swell-0.3})))))':eval=frame")
+    b_env = f"volume='0.8*if(lt(t,0.4),t/0.4,if(lt(t,{btn-1.5}),1,max(0,1-(t-{btn-1.5})/1.5)))':eval=frame"
+    e_env = f"volume='if(lt(t,4),{bed},min(1,{bed}+(1-{bed})*(t-4)/1.0))':eval=frame"
+    fc = (f"[0:a]atrim=0:{b_at+0.2},asetpts=PTS-STARTPTS,{o_env}[o];"
+          f"[1:a]atrim=0:{btn},asetpts=PTS-STARTPTS,{b_env},adelay={int(btn_at*1000)}[bt];"
+          f"[2:a]atrim={e_from}:{e_dur},asetpts=PTS-STARTPTS,{e_env},adelay={int((v_end-4)*1000)}[e];"
+          f"[3:a]aresample=44100,aformat=channel_layouts=mono,asplit=3[v0][v1][v2];"
+          f"[v0]atrim=0:{a_len},asetpts=PTS-STARTPTS,afade=t=out:st={a_len-0.3}:d=0.3,adelay={int(a_at*1000)}[va];"
+          f"[v1]atrim={b_start}:{b_start+b_len},asetpts=PTS-STARTPTS,afade=t=out:st={b_len-0.5}:d=0.5,adelay={int(b_at*1000)}[vb];"
+          f"[v2]atrim={c_start}:{dur},asetpts=PTS-STARTPTS,adelay={int(c_at*1000)}[vc];"
+          f"[o][bt][e][va][vb][vc]amix=inputs=6:duration=longest:normalize=0,atrim=0:{total},afade=t=out:st={total-1.5}:d=1.5[out]")
+    ff("-i", opening, "-i", button, "-i", ending, "-i", voice, "-filter_complex", fc, "-map", "[out]", "-b:a", "96k", dst)
 
 
 def main():
@@ -102,18 +134,23 @@ def main():
             sys.exit(f"{k} 下载到的不是 mp3：{d[:120]!r}")
         with open(files[k], "wb") as f:
             f.write(d)
+    nf = {}
+    for k, f in files.items():
+        nf[k] = os.path.join(tmp, "n-" + k + ".wav")
+        norm(f, nf[k])
     demos = [
-        ("demo-zh.mp3", "中文：高频音那期的开头", "开场「さわやかな夏の風」→ 换段过渡「海辺のラジオ」ループ版 → 结尾「アコースティック13」",
-         files["01n"], files["26l"], files["13n"], f"{SITE}/episodes/2027-01-02-0634.mp3"),
-        ("demo-ja.mp3", "日文：画画那期的开头", "开场「さわやかな夏の風（アレンジVer.）」→ 换段过渡「さわやかな夏の風」ループ版 → 结尾「アコースティック13」",
-         files["01bn"], files["01l"], files["13n"], f"{SITE}/ja/episodes/2027-01-02-1431.mp3"),
+        ("demo-zh.mp3", "中文：高频音那期", "片头和开场独白「さわやかな夏の風」→ 换段「海辺のラジオ」→ 片尾「アコースティック13」",
+         nf["01n"], nf["26l"], nf["13n"], f"{SITE}/episodes/2027-01-02-0634"),
+        ("demo-ja.mp3", "日文：高频音那期", "片头和开场独白「さわやかな夏の風（アレンジVer.）」→ 换段「海辺のラジオ」→ 片尾「アコースティック13」",
+         nf["01bn"], nf["26l"], nf["13n"], f"{SITE}/ja/episodes/2027-01-02-1755"),
     ]
     rows = ""
     for name, label, desc, o, b, e, vurl in demos:
         v = os.path.join(tmp, "v-" + name)
         with open(v, "wb") as f:
-            f.write(get(vurl))
-        make(o, b, e, v, os.path.join(OUT, name))
+            f.write(get(vurl + ".mp3"))
+        vtt = get(vurl + ".vtt").decode("utf-8")
+        make(o, b, e, v, vtt, os.path.join(OUT, name))
         rows += f'<div class="v"><b>{html.escape(label)}</b><br><span>{html.escape(desc)}</span><audio controls preload="none" src="{name}"></audio></div>'
         print("完成", name)
     subprocess.run(["rm", "-rf", tmp], check=True)
@@ -124,7 +161,7 @@ def main():
 <style>body{{font-family:sans-serif;max-width:680px;margin:2em auto;padding:0 1em;line-height:1.6}}
 .v{{margin:1.2em 0}}.v span{{color:#666;font-size:.9em}}audio{{width:100%;margin-top:.3em}}</style>
 <h1>背景音乐混音样例</h1>
-<p>正文不垫音乐。开场音乐在开口后几秒内慢慢淡出；换段时有几秒的过渡音乐；最后一句话的尾巴下，结尾音乐慢慢进来再淡出。样例为了一分钟内听全，把开头、第二段开头和结尾三处拼在了一起。</p>
+<p>片头音乐先单独放 4 秒；开场独白时音乐不停，压低垫在下面；独白说完音乐升起来收个尾，再进入正文（正文不垫音乐）；换段时放 3 秒左右的短过渡；最后一句话下面片尾音乐进来，说完后升到正常音量，放到曲子自然结束。样例把开场、正文开头、换段和结尾拼在一起，所以中间有跳跃。</p>
 {rows}
 <p>音楽：魔王魂</p>
 <p style="font-size:.9em;color:#666">用到的曲子（官网）：</p><ul style="font-size:.9em">{links_html}</ul>

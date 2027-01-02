@@ -144,6 +144,9 @@ def write_index(site_dir: str, site_url: str, show: dict, eps: list[dict]) -> No
             + (f' <a href="{escape(e["page"])}">{lb["synced"]}</a>' if e.get("page") else f' <a href="{escape(e["text"])}">{lb["text"]}</a>')
             + '</li>'
         )
+    # 另一种语言的版本（中文首页 ↔ 日文首页）
+    other = (f'<p><a href="{escape(show["other_url"])}">{escape(show["other_label"])}</a></p>\n'
+             if show.get("other_url") and show.get("other_label") else "")
     page = f"""<!doctype html>
 <html lang="{lb['html']}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -158,7 +161,7 @@ li{{list-style:none;margin:1.5em 0}}audio{{width:100%}}h2{{font-size:1.05em}}cod
 <h1>{escape(show['title'])}</h1>
 <p>{escape(show['description'])}</p>
 <p>{lb["feed"]}：<code>{escape(base)}/feed.xml</code></p>
-<ul>
+{other}<ul>
 {chr(10).join(rows)}
 </ul>
 </body></html>

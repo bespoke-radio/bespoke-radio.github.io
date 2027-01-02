@@ -44,6 +44,19 @@ def duration(path):
     return float(r.stdout.strip())
 
 
+def cue_texts(vtt_text):
+    out = []
+    for blk in vtt_text.split("\n\n"):
+        ls = blk.strip().splitlines()
+        for i, ln in enumerate(ls):
+            if "-->" in ln:
+                out.append("".join(ls[i + 1:]).strip())
+    return out
+
+
+SENT_END = tuple("。！？!?」』")
+
+
 def cues(vtt_text):
     out = []
     for b in vtt_text.split("\n\n"):
@@ -93,8 +106,11 @@ def silences(path, db=-40, d=0.15):
 
 
 def speech_end_after(sil, t):
-    """字幕时间只是估计；找 t 附近真正没声音的地方，返回「话真正说完」的时间。"""
-    c = [a for a, b in sil if b > t - 0.6 and a < t + 1.5 and b - a >= 0.15]
+    """字幕时间只是估计；找 t 附近真正没声音的地方，返回「话真正说完」的时间。
+    句子之间的停顿比逗号处长，所以优先取 0.4 秒以上的停顿。"""
+    near = [(a, b) for a, b in sil if b > t - 1.2 and a < t + 1.5]
+    long_ = [a for a, b in near if b - a >= 0.4]
+    c = long_ or [a for a, b in near]
     return min(c, key=lambda a: abs(a - t)) if c else t
 
 
@@ -103,7 +119,9 @@ def speech_start_before(sil, t):
     touch = [b for a, b in sil if a <= t + 0.3 and b >= t - 0.3]
     if touch:
         return min(touch, key=lambda b: abs(b - t))
-    c = [b for a, b in sil if t - 1.5 < b < t + 0.6]
+    near = [(a, b) for a, b in sil if t - 1.5 < b < t + 1.2]
+    long_ = [b for a, b in near if b - a >= 0.4]
+    c = long_ or [b for a, b in near]
     return min(c, key=lambda b: abs(b - t)) if c else t
 
 
@@ -132,8 +150,8 @@ def full_end(path, step=0.5):
     return (last + 1) * step
 
 
-def make(opening, button, ending, voice, vtt, dst, body_bed=None, bed_db=-16, body_db=-18,
-         open_max=40.0, b_target=12.0, c_target=15.0):
+def make(opening, button, ending, voice, vtt, dst, body_bed=None, script=None, open_max=40.0, body_from_chapter=False, bed_db=-16, body_db=-18,
+         b_target=12.0, c_target=15.0):
     """电台常见做法（所有切点都放在句子结尾，衔接处都用渐变，不硬切）：
     片头单独 4 秒 → 开场独白下音乐压低垫着 → 独白说完音乐升起收尾 → 正文（A 版垫很轻的ループ版，B 版不垫）
     → 换段 3.5 秒短过渡 → 片尾曲提前在最后几句下面淡入，人声停后留 1 秒再慢慢升到正常音量，放到曲子自然结束。
@@ -141,7 +159,12 @@ def make(opening, button, ending, voice, vtt, dst, body_bed=None, bed_db=-16, bo
     g = lambda db: round(10 ** (db / 20), 4)
     bed, body = g(bed_db), g(body_db)
     cs = cues(vtt)
-    ends = [e for a, e in cs]
+    tx = cue_texts(vtt)
+    if len(tx) != len(cs):
+        tx = ["。"] * len(cs)
+    # 日文长句会被拆成几条字幕，只在「一句话真正结束」的地方切
+    ends = [e for (a, e), t in zip(cs, tx) if t.endswith(SENT_END)]
+    starts = [cs[0][0]] + [cs[i][0] for i in range(1, len(cs)) if tx[i - 1].endswith(SENT_END)]
     sil = silences(voice)
     dur = duration(voice)
     chs = chapter_starts(voice)
@@ -150,14 +173,24 @@ def make(opening, button, ending, voice, vtt, dst, body_bed=None, bed_db=-16, bo
     a_guess = (first_ch - 0.3) if first_ch <= open_max + 2 else max(e for e in ends if e <= open_max)
     a_speech = speech_end_after(sil, a_guess)
     a_len = a_speech + 0.45                     # 留一点呼吸再让音乐起来
-    b_start = speech_start_before(sil, first_ch if first_ch > a_len else next(a for a, e in cs if a >= a_len + 5)) - 0.1
+    if body_from_chapter:   # 正文从第一章的第一句开始（日文的小标题不念，章节点就在停顿里）
+        b_start = speech_start_before(sil, first_ch) - 0.1
+    else:
+        b_start = speech_start_before(sil, first_ch if first_ch > a_len else next(a for a, e in cs if a >= a_len + 5)) - 0.1
     b_guess = min((e for e in ends if e >= b_start + b_target), default=b_start + b_target)
     b_speech = speech_end_after(sil, b_guess)
     b_start = max(b_start, a_speech + 0.3)
     b_len = b_speech - b_start + 0.45
-    c_guess = min((a for a, e in cs if a >= dur - c_target), default=dur - c_target)
+    # 结尾段从「一个段落的开头」开始，不从半截话开始；取剩下 10～25 秒、最接近 c_target 的那个段落
+    paras = [ln.strip() for ln in (script or "").splitlines() if ln.strip()]
+    p_starts = [cs[i][0] for i in range(len(cs)) if any(p.startswith(tx[i][:12]) for p in paras)] if paras else []
+    cand = [a for a in p_starts if 10 <= dur - a <= 25]
+    if cand:
+        c_guess = min(cand, key=lambda a: abs((dur - a) - c_target))
+    else:
+        c_guess = min((a for a in starts if a >= dur - c_target), default=dur - c_target)
     c_start = speech_start_before(sil, c_guess) - 0.1
-    last_speech = max([a for a, e in sil if e >= dur - 0.05] or [dur])  # 最后一句话真正结束
+    last_speech = max([a for a, e in sil if e >= dur - 0.2] or [dur])  # 最后一句话真正结束
     c_len = dur - c_start
     intro, swell, btn, pre = 4.0, 3.0, 3.5, 6.0
     a_at = intro
@@ -248,7 +281,7 @@ def main():
     demos = []
     for lang, (desc, op, url) in (("zh", zh), ("ja", ja)):
         name = "中文" if lang == "zh" else "日文"
-        demos.append((f"v5-{lang}.mp3", f"{name}", desc, op, nf["26l"], nf["13n"], url, None))
+        demos.append((f"v6-{lang}.mp3", f"{name}", desc, op, nf["26l"], nf["13n"], url, None))
     rows = ""
     voices = {}
     for name, label, desc, o, b, e, vurl, bd in demos:
@@ -256,9 +289,11 @@ def main():
             v = os.path.join(tmp, f"v{len(voices)}.mp3")
             with open(v, "wb") as f:
                 f.write(get(vurl + ".mp3"))
-            voices[vurl] = (v, get(vurl + ".vtt").decode("utf-8"))
-        v, vtt = voices[vurl]
-        make(o, b, e, v, vtt, os.path.join(OUT, name), body_bed=bd)
+            voices[vurl] = (v, get(vurl + ".vtt").decode("utf-8"), get(vurl + ".txt").decode("utf-8"))
+        v, vtt, script = voices[vurl]
+        ja = "/ja/" in vurl
+        make(o, b, e, v, vtt, os.path.join(OUT, name), body_bed=bd, script=script,
+             open_max=50.0 if ja else 40.0, body_from_chapter=ja)
         rows += f'<div class="v"><b>{html.escape(label)}</b><br><span>{html.escape(desc)}</span><audio controls preload="none" src="{name}"></audio></div>'
         print("完成", name)
     subprocess.run(["rm", "-rf", tmp], check=True)
